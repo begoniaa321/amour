@@ -3192,6 +3192,31 @@
   .home-dots i{ width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); opacity: .35; transition: opacity .2s, width .2s; }
   .home-dots i.on{ opacity: .9; width: 16px; border-radius: 3px; }
 
+  /* ═══ 主页1（12-10，照 Phase 的家）：细线 + 衬线 + 大图 + 圆头像 + 名字 + 竖线引言 ═══ */
+  .home-hero{ position:relative; z-index:1; display:flex; flex-direction:column; width:100%; }
+  .hh-head{ display:flex; flex-direction:column; }
+  .hh-rule{ height:1px; background: var(--hairline); }
+  .hh-cap{ min-height: 20px; padding: 13px 6px; text-align:center;
+    font-family: var(--font-en), var(--font-cn); font-size: 15px; line-height:1.35;
+    letter-spacing: .32em; color: var(--text-soft); text-transform: uppercase; }
+  .hh-card{ position:relative; margin-top: 20px; height: 300px; border-radius: 24px; overflow: hidden;
+    background: var(--bg); box-shadow: 0 10px 30px rgba(30,40,50,.06); }
+  .hh-photo{ position:absolute; inset:0; background: var(--hc-cover, var(--menu-wall-default)) center / cover no-repeat; }
+  .hh-fade{ position:absolute; left:0; right:0; bottom:0; height: 54%;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.82) 52%, #fff 100%); pointer-events:none; }
+  .hh-av{ position:absolute; left:50%; top: 138px; transform: translateX(-50%);
+    width: 88px; height: 88px; border-radius:50%; border: 3px solid rgba(255,255,255,.92); padding:0;
+    background: var(--avatar-me, rgba(230,236,243,.9)) center / cover no-repeat;
+    color: var(--text-soft); font-family: var(--font-cn); font-size: 24px; line-height:1;
+    box-shadow: 0 8px 22px rgba(30,40,50,.14); cursor:pointer; }
+  .hh-name{ position:absolute; left:0; right:0; bottom: 22px; text-align:center;
+    font-family: var(--font-cn); font-size: 24px; letter-spacing: .2em; color: var(--text); }
+  .hh-quote{ display:flex; gap: 14px; margin: 24px 6px 0; }
+  .hh-bar{ flex:none; width:1px; background: var(--text-faint); opacity:.45; }
+  .hh-qtext{ flex:1; min-width:0; font-family: var(--font-cn); font-size: 16.5px; line-height: 2;
+    color: var(--text); letter-spacing: .02em; }
+  .hh-qtext:empty::before{ content: attr(data-ph); color: var(--text-faint); }
+
   /* ═══ 主页2（12-09 她给的那张图）：图片槽是黑块、点一下选图；文字槽写着「自定义」、点一下直接打字 ═══ */
   .h2-page{ position:absolute; inset:0; z-index:1; display:none; flex-direction:column;
     background-color: var(--bg);
@@ -3838,16 +3863,26 @@
 <div class="menu-panel hidden" id="menuPanel" role="dialog" aria-modal="true" aria-label="Home">
   <div class="menu-page">
     <div class="home-pager" id="homePager">
-      <!-- 第一页：头像 · 名字+日期 · 一句话 · 两行格子。长按带 data-tune 的东西可以调透明度(data-glass)/大小(data-scale) -->
+      <!-- 第一页（12-10 改成 Phase 那个家）：细线 + 衬线大字 + 大图 + 圆头像 + 名字 + 竖线引言 -->
       <section class="home-pg">
-        <!-- 10-10 她要的：一个大框——上半是她自己挑的图（设置→壁纸→主页卡片图），从中间往下渐渐变成主题色；
-             头像在中间，下面是名字（加粗）+ 她那句话。不要日期、不要小克的头像 -->
-        <div class="glass home-card" data-tune="ident" data-glass data-scale data-frame data-space="ident">
-          <div class="hc-cover" aria-hidden="true"></div>
-          <button class="home-av me" id="homeAvMe" type="button" aria-label="我的头像"></button>
-          <div class="home-names"><b id="homeNameMe">昭昭</b></div>
-          <div class="home-quote hc-quote" id="homeQuote">
-            <span class="txt" id="homeQuoteText" contenteditable="true" spellcheck="false" data-ph="点一下写字"></span>
+        <div class="home-hero">
+          <!-- 原来最上面那两层英文（THE MOON / No. / 日期）去掉了，换成一行她自己打的字 -->
+          <div class="hh-head">
+            <div class="hh-rule" aria-hidden="true"></div>
+            <div class="hh-cap" id="hhTop" contenteditable="true" spellcheck="false" data-ph="点一下写字"></div>
+            <div class="hh-rule" aria-hidden="true"></div>
+          </div>
+
+          <div class="hh-card">
+            <div class="hh-photo" data-wall-pick="card" role="button" tabindex="0" aria-label="换卡片图"></div>
+            <div class="hh-fade" aria-hidden="true"></div>
+            <button class="hh-av" id="homeAvMe" type="button" aria-label="我的头像"></button>
+            <div class="hh-name" id="homeNameMe">昭昭</div>
+          </div>
+
+          <div class="hh-quote">
+            <span class="hh-bar" aria-hidden="true"></span>
+            <div class="hh-qtext" id="homeQuoteText" contenteditable="true" spellcheck="false" data-ph="点一下写字"></div>
           </div>
         </div>
         <div class="home-grid bottom" data-space="grid1">
@@ -5527,13 +5562,28 @@ function bindHomeLine(){
     if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); el.blur(); }
   });
 }
+/* 12-10：主页1 顶上那行字（原来 THE MOON + No./日期 那两层英文），她自己打，存本机 */
+const HOME_TOP_KEY = "companion_home_top";
+function paintHomeTop(){
+  const el = $("#hhTop"); if (!el) return;
+  let v = ""; try{ v = localStorage.getItem(HOME_TOP_KEY) || ""; }catch(_){}
+  el.textContent = v;
+}
+function bindHomeTop(){
+  const el = $("#hhTop"); if (!el) return;
+  let t = null;
+  const save = () => { try{ localStorage.setItem(HOME_TOP_KEY, (el.textContent || "").trim()); }catch(_){} };
+  el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(save, 350); });
+  el.addEventListener("blur", () => { clearTimeout(t); save(); });
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); el.blur(); } });
+}
 // 10-11 她说不用了：今日备忘、经期、角色扮演书架、手环数据都删了（备份在 my-deploy/removed-2026-10-11/）
 function loadHome(){
   const s = $("#homeSince"); if (s) s.textContent = (CONFIG.SINCE || "").replace(/\//g, ".");
-  applyMe(); paintQuote();
+  applyMe(); paintQuote(); paintHomeTop();
 }
 (function setupHome(){
-  bindHomeLine();
+  bindHomeLine(); bindHomeTop();
   const pager = $("#homePager"), dots = $("#homeDots");
   if (pager && dots) pager.addEventListener("scroll", () => {
     const i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
