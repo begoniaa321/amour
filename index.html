@@ -3885,11 +3885,9 @@
             <div class="hh-qtext" id="homeQuoteText" contenteditable="true" spellcheck="false" data-ph="点一下写字"></div>
           </div>
         </div>
-        <div class="home-grid bottom" data-space="grid1">
-          <button class="glass home-tile wide" type="button" data-menu="cards" data-tune="t-cards" data-glass><b>Cards</b><span>字卡库</span></button>
-        </div>
       </section>
       <!-- 12-09：朋友圈、写信都搬进聊天页的 ⋮ 菜单了，这一页空掉所以删了 -->
+      <!-- 12-10：字卡库的格子在主页也删了，入口搬到聊天页 ⋮ 菜单 -->
       <!-- 第二页：一起听（整页） -->
       <section class="home-pg">
         <section class="glass home-music" data-tune="music" data-glass data-space="music">
@@ -4033,6 +4031,8 @@
   <!-- 12-09：朋友圈、写信 从主页搬进这里（跟微信一样，聊天里点右上角什么都有） -->
   <button type="button" data-cm="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="3"/></svg>朋友圈</button>
   <button type="button" data-cm="letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>写信 · 收信</button>
+  <!-- 12-10：字卡库从主页搬到这里 -->
+  <button type="button" data-cm="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="13" rx="2.5"/><path d="M7.5 4h10a3 3 0 0 1 3 3v9"/><path d="M7.5 11.5h7M7.5 15h4.5"/></svg>字卡库</button>
   <button type="button" data-cm="setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>设置</button>
 </div>
 
@@ -5244,6 +5244,7 @@ var Words = (function(){
     else if (b.dataset.cm === "words") Words.open();
     else if (b.dataset.cm === "moments") Moments.open();      // 12-09：朋友圈搬到这里
     else if (b.dataset.cm === "letter") openLetters();        // 12-09：写信搬到这里
+    else if (b.dataset.cm === "cards") CardLib.open();        // 12-10：字卡库从主页搬到这里
     else if (Search) Search.open(b.dataset.cm === "date" ? "date" : "kw");
   });
 })();
