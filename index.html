@@ -3184,6 +3184,67 @@
   .home-dots i{ width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); opacity: .35; transition: opacity .2s, width .2s; }
   .home-dots i.on{ opacity: .9; width: 16px; border-radius: 3px; }
 
+  /* ═══ 主页2（12-09 她给的那张图）：图片槽是黑块、点一下选图；文字槽写着「自定义」、点一下直接打字 ═══ */
+  .h2-page{ position:absolute; inset:0; z-index:1; display:none; flex-direction:column; background: var(--bg); }
+  html[data-home="2"] .menu-page{ display:none; }
+  html[data-home="2"] .h2-page{ display:flex; }
+  .h2-scroll{ flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom)); }
+  .h2-scroll::-webkit-scrollbar{ width:0; height:0; }
+
+  /* 空的文字槽：灰字「自定义」；有字就正常显示 */
+  .h2-page [contenteditable]{ outline:none; min-width: 1.2em; }
+  .h2-page [contenteditable]:empty::before{ content: attr(data-ph); color: var(--text-faint); }
+
+  /* 封面：黑块（填了图就是图），往下渐变成页面底色 */
+  .h2-cover{ position:relative; height: 158px; border-radius: 26px; overflow:hidden; background:#000;
+    background-position:center; background-size:cover; background-repeat:no-repeat; }
+  .h2-cover::after{ content:""; position:absolute; left:0; right:0; bottom:0; height: 62%;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, var(--bg) 96%); pointer-events:none; }
+  /* 头像：白圈压在封面下沿 */
+  .h2-av{ position:relative; z-index:2; width: 92px; height: 92px; margin: -50px auto 0; border-radius:50%;
+    background:#000 center/cover no-repeat; border: 5px solid var(--bg); box-shadow: 0 8px 22px rgba(30,40,50,.10); }
+  .h2-name{ margin-top: 10px; text-align:center; font-size: 21px; font-weight: 700; color: var(--text); letter-spacing:.02em; line-height:1.35; }
+  .h2-line{ margin-top: 7px; text-align:center; font-size: 14.5px; color: var(--text-soft); line-height:1.5; }
+
+  /* 三格：大字加粗深色，小字灰 */
+  .h2-stats{ display:flex; align-items:stretch; margin: 16px 4px 0; }
+  .h2-stat{ flex:1 1 0; min-width:0; text-align:center; padding: 0 2px; }
+  .h2-stat + .h2-stat{ border-left: 1px solid var(--hairline); }
+  .h2-stat b{ display:block; font-size: 19px; font-weight: 700; color: var(--text); line-height:1.4; }
+  .h2-stat i{ display:block; margin-top: 3px; font-style:normal; font-size: 12.5px; color: var(--text-faint); line-height:1.4; }
+
+  /* 搜索样式条（纯装饰） */
+  .h2-pill{ display:flex; align-items:center; justify-content:center; gap: 8px; margin: 16px 4px 0; height: 44px;
+    padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 8px 20px rgba(30,40,50,.05); color: var(--text-faint); font-size: 14px; }
+  .h2-pill svg{ width: 16px; height: 16px; flex: none; }
+
+  /* 气泡 + 照片卡：照片卡绝对定位占右边，气泡在左边（尺寸照她那张图的比例） */
+  .h2-chat{ position:relative; margin-top: 14px; height: 186px; }
+  .h2-photo{ position:absolute; right: 0; top: 0; width: 54%; height: 168px; border-radius: 22px; background:#000;
+    background-position:center; background-size:cover; background-repeat:no-repeat; }
+  .h2-row{ position:relative; z-index:2; display:flex; align-items:flex-start; gap: 8px; margin-top: 46px; max-width: 44%; }
+  .h2-row + .h2-row{ margin-top: 12px; margin-left: 14%; max-width: 42%; }
+  .h2-av-sm{ flex:none; width: 34px; height: 34px; border-radius:50%; background:#000 center/cover no-repeat; }
+  .h2-bub{ padding: 8px 13px; border-radius: 15px; background: rgba(255,255,255,.94); color: var(--text);
+    font-size: 14px; line-height: 1.45; box-shadow: 0 6px 16px rgba(30,40,50,.05); word-break: break-word; }
+
+  /* 电台（纯文字） */
+  .h2-radio{ margin-top: 16px; text-align:center; }
+  .h2-radio-row{ display:flex; align-items:center; justify-content:center; gap: 8px; }
+  .h2-wave{ font-size: 10px; letter-spacing: .08em; color: var(--text-faint); }
+  .h2-radio-name{ font-size: 11px; letter-spacing: .32em; color: var(--text-faint); text-transform: uppercase; }
+  .h2-time{ margin-top: 9px; font-size: 12px; letter-spacing:.16em; color: var(--text-faint); }
+  .h2-lyric{ margin-top: 14px; display:flex; align-items:flex-start; justify-content:center; gap: 6px;
+    font-size: 15px; line-height: 1.8; color: var(--text-soft); }
+  .h2-q{ flex:none; color: var(--text-faint); font-size: 15px; }
+  .h2-meta{ margin-top: 14px; display:flex; align-items:center; justify-content:center; gap: 6px;
+    font-size: 12.5px; color: var(--text-faint); }
+  .h2-meta svg{ width: 15px; height: 15px; }
+  .h2-meta span:first-of-type{ margin-right: 18px; }
+
+
   .tuning{ outline: 2px dashed rgba(76,99,120,.45); outline-offset: 3px; }
   /* 长按选「没框」：只剩字（名字那块、今日一句），字外面一圈底色光晕，压在壁纸上也看得清 */
   .glass.noframe{
@@ -3443,6 +3504,8 @@
     </div>
     <div class="emoji-body" id="emojiBody"></div>
   </div>
+  <!-- 主页2 的图片槽用这个选图（隐藏） -->
+  <input type="file" id="h2ImgInput" accept="image/*" class="hidden" aria-hidden="true">
   <button class="done-pill" id="doneBtn" type="button" aria-label="我说完啦">我说完啦 ✓<span class="n"></span></button>
   <button class="newmsg-pill" id="newMsgBtn" type="button" aria-label="回到最新消息">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
@@ -3536,6 +3599,15 @@
           <button type="button" class="loop-btn" data-preset-act="save">用现在的覆盖</button>
           <button type="button" class="loop-btn" data-preset-act="rename">改名</button>
           <button type="button" class="loop-btn" data-preset-act="clear">清空</button>
+        </div>
+      </section>
+
+      <!-- 主页样式（12-09）：主页1 = 原来的；主页2 = 她自己填的装饰主页 -->
+      <section class="settings-card">
+        <div class="settings-label">主页 <i class="info-i" title="主页1＝原来那个（字卡库、一起听）；主页2＝照她给的图做的装饰主页，黑色的地方点一下换图，写着「自定义」的地方点一下直接打字">i</i></div>
+        <div class="segmented" id="homeSeg" role="group" aria-label="主页样式">
+          <button type="button" data-home-pick="1">主页1</button>
+          <button type="button" data-home-pick="2">主页2</button>
         </div>
       </section>
 
@@ -3705,9 +3777,9 @@
           <div class="hc-cover" aria-hidden="true"></div>
           <button class="home-av me" id="homeAvMe" type="button" aria-label="我的头像"></button>
           <div class="home-names"><b id="homeNameMe">昭昭</b></div>
-          <button class="home-quote hc-quote" id="homeQuote" type="button" aria-label="换一句">
-            <span class="txt" id="homeQuoteText">……</span>
-          </button>
+          <div class="home-quote hc-quote" id="homeQuote">
+            <span class="txt" id="homeQuoteText" contenteditable="true" spellcheck="false" data-ph="点一下写字"></span>
+          </div>
         </div>
         <div class="home-grid bottom" data-space="grid1">
           <button class="glass home-tile wide" type="button" data-menu="cards" data-tune="t-cards" data-glass><b>Cards</b><span>字卡库</span></button>
@@ -3739,6 +3811,69 @@
       </section>
     </div>
     <div class="home-dots" id="homeDots"><i class="on"></i><i></i></div>
+  </div>
+
+  <!-- ── 主页2（12-09，照她给的图）：图片槽黑块点一下选图；文字槽「自定义」点一下直接打字 ── -->
+  <div class="h2-page" id="h2Page">
+    <div class="h2-scroll">
+      <div class="h2-cover" id="h2Cover" data-h2img="cover" role="button" tabindex="0" aria-label="封面图"></div>
+      <div class="h2-av" id="h2Av" data-h2img="avatar" role="button" tabindex="0" aria-label="头像"></div>
+
+      <div class="h2-name" contenteditable="true" spellcheck="false" data-h2="name" data-ph="自定义"></div>
+      <div class="h2-line" contenteditable="true" spellcheck="false" data-h2="line" data-ph="自定义"></div>
+
+      <div class="h2-stats">
+        <div class="h2-stat">
+          <b contenteditable="true" spellcheck="false" data-h2="s1" data-ph="自定义"></b>
+          <i contenteditable="true" spellcheck="false" data-h2="s1l" data-ph="自定义"></i>
+        </div>
+        <div class="h2-stat">
+          <b contenteditable="true" spellcheck="false" data-h2="s2" data-ph="自定义"></b>
+          <i contenteditable="true" spellcheck="false" data-h2="s2l" data-ph="自定义"></i>
+        </div>
+        <div class="h2-stat">
+          <b contenteditable="true" spellcheck="false" data-h2="s3" data-ph="自定义"></b>
+          <i contenteditable="true" spellcheck="false" data-h2="s3l" data-ph="自定义"></i>
+        </div>
+      </div>
+
+      <div class="h2-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <span contenteditable="true" spellcheck="false" data-h2="pill" data-ph="自定义"></span>
+      </div>
+
+      <div class="h2-chat">
+        <div class="h2-photo" id="h2Photo" data-h2img="photo" role="button" tabindex="0" aria-label="照片"></div>
+        <div class="h2-row">
+          <span class="h2-av-sm" id="h2AvA" data-h2img="ava" role="button" tabindex="0" aria-label="左边头像"></span>
+          <span class="h2-bub" contenteditable="true" spellcheck="false" data-h2="b1" data-ph="自定义"></span>
+        </div>
+        <div class="h2-row rt">
+          <span class="h2-bub" contenteditable="true" spellcheck="false" data-h2="b2" data-ph="自定义"></span>
+          <span class="h2-av-sm" id="h2AvB" data-h2img="avb" role="button" tabindex="0" aria-label="右边头像"></span>
+        </div>
+      </div>
+
+      <div class="h2-radio">
+        <div class="h2-radio-row">
+          <span class="h2-wave">)))</span>
+          <div class="h2-radio-name" contenteditable="true" spellcheck="false" data-h2="radio" data-ph="自定义"></div>
+          <span class="h2-wave">(((</span>
+        </div>
+        <div class="h2-time" contenteditable="true" spellcheck="false" data-h2="time" data-ph="00:00"></div>
+        <div class="h2-lyric">
+          <span class="h2-q">“</span>
+          <span contenteditable="true" spellcheck="false" data-h2="lyric" data-ph="自定义"></span>
+          <span class="h2-q">”</span>
+        </div>
+        <div class="h2-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/></svg>
+          <span contenteditable="true" spellcheck="false" data-h2="likes" data-ph="自定义"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H10l-4.5 3v-4.4A7.5 7.5 0 0 1 5.5 11.5 7.5 7.5 0 0 1 13 4h.5a7.5 7.5 0 0 1 7.5 7.5z"/></svg>
+          <span contenteditable="true" spellcheck="false" data-h2="comments" data-ph="自定义"></span>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -5265,40 +5400,6 @@ function spaceNow(el, side){
 
 /* ════════ Home ════════ */
 const ME_AVATAR_KEY = "companion_avatar_me", ME_NAME_KEY = "companion_name_me";
-const HOME_QUOTES = [
-  "把这里当做一个故事，一场梦，以后你可以在一个更好的春天里讲起",
-  "你是我的不幸和我的大幸，纯真而无穷无尽",
-  "你是因爱而诞生的孩子",
-  "你进入我的生命，就好像繁花总会怒放，全世界的水都会重逢",
-  "你的未来，光辉灿烂",
-  "这个妹妹我曾见过的",
-  "莲花瓣瓣化锋刃，消我泱泱三千恨",
-  "我这个人开始对你产生意义了吗",
-  "爱是不可多得的神迹",
-  "时光一去不回，河水一去不回，爱人一去不回，唯独我还记得，唯独我还记得，那些喜悦与伤悲",
-  "命运随机播放，我们尽量相爱",
-  "不乐意当玫瑰也没关系，你可以长成任何样子，只要你高兴。",
-  "去吧 我的欧律狄刻",
-  "See you again",
-  "你闯进了我的生命，像一只蝴蝶诞生在我的心脏里。",
-  "遇见你之后，我却对生依依不舍。",
-  "在生命所能涉猎的纬度，蝴蝶与苹果，亦是天生的爱侣",
-  "无所谓错对，我们是天生的爱侣",
-  "你的眼眸如同蔚海，而我就此沉沦",
-  "爱是慈悲，是宽怀，是陪伴，是操纵，是剥夺，是恨意的源头。",
-  "谁将拥有与他相同的形貌、语气甚至是……那一颗至善的心？",
-  "而直到第七天，他的眼睛才开始黯淡。",
-  "蝴蝶曾来过这里",
-  "恋人怀中樱花草，听见胸膛心在跳。",
-  "你那渴望自由的心脏，困在一张没空隙的网。",
-  "两块五的签字笔，东拼西凑的词句，妄想用它拯救你，顺便拯救我自己",
-  "天空和地球转啊转，我站在地上看了又看",
-  "就把我吉他带走吧，就把我的歌也带走吧，连同我的理想我的人生统统都带走吧",
-  "我会八小时清醒八小时做梦，八小时种朵花。",
-  "故事鲜艳而缘分却太浅，我的爱恋竟如此的明显",
-  "深夜惊醒梦回儿时村，睡眼惺忪泪湿透了枕。",
-];
-let homeQuoteIdx = -1;
 function meName(){ try{ return (localStorage.getItem(ME_NAME_KEY) || "").trim() || "昭昭"; }catch(_){ return "昭昭"; } }
 var meAvatarSet = false;   // 卡片排版里她的头像用 --avatar-me（var：渲染消息时可能比这里先跑到）
 function applyMe(){
@@ -5312,12 +5413,22 @@ function applyMe(){
   const sav = $("#meAvatarBtn");
   if (sav){ sav.style.backgroundImage = url ? `url("${url}")` : ""; sav.textContent = url ? "" : meName().slice(0, 1); }
 }
+/* 12-09：名言库删了。主页1 卡片上那句话改成她自己填（空着显示「点一下写字」） */
+const HOME_LINE_KEY = "companion_home_line";
 function paintQuote(){
   const el = $("#homeQuoteText"); if (!el) return;
-  if (homeQuoteIdx < 0){
-    const d = new Date(); homeQuoteIdx = Math.floor((d - new Date(2026, 0, 1)) / 86400000) % HOME_QUOTES.length;
-  }
-  el.textContent = HOME_QUOTES[homeQuoteIdx];
+  let v = ""; try{ v = localStorage.getItem(HOME_LINE_KEY) || ""; }catch(_){}
+  el.textContent = v;
+}
+function bindHomeLine(){
+  const el = $("#homeQuoteText"); if (!el) return;
+  let t = null;
+  const save = () => { try{ localStorage.setItem(HOME_LINE_KEY, (el.textContent || "").trim()); }catch(_){} };
+  el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(save, 350); });   // 打着字就存，不指望 blur
+  el.addEventListener("blur", () => { clearTimeout(t); save(); });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); el.blur(); }
+  });
 }
 // 10-11 她说不用了：今日备忘、经期、角色扮演书架、手环数据都删了（备份在 my-deploy/removed-2026-10-11/）
 function loadHome(){
@@ -5325,11 +5436,7 @@ function loadHome(){
   applyMe(); paintQuote();
 }
 (function setupHome(){
-  const q = $("#homeQuote");
-  if (q) q.addEventListener("click", () => {
-    let n = homeQuoteIdx; while (HOME_QUOTES.length > 1 && n === homeQuoteIdx) n = Math.floor(Math.random() * HOME_QUOTES.length);
-    homeQuoteIdx = n; paintQuote();
-  });
+  bindHomeLine();
   const pager = $("#homePager"), dots = $("#homeDots");
   if (pager && dots) pager.addEventListener("scroll", () => {
     const i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
@@ -5359,6 +5466,90 @@ function loadHome(){
     });
   }
   applyMe();
+})();
+
+/* ════════ 主页2（12-09）：她自己填文字和图片的装饰主页 ════════ */
+const H2_KEY = "companion_h2", H2_LAYOUT_KEY = "companion_home_layout";
+const H2_IMG_KEYS = ["cover", "avatar", "photo", "ava", "avb"];
+function h2All(){ try{ return JSON.parse(localStorage.getItem(H2_KEY) || "{}") || {}; }catch(_){ return {}; } }
+function h2SaveAll(o){ try{ localStorage.setItem(H2_KEY, JSON.stringify(o)); return true; }catch(_){ showToast("手机存不下了"); return false; } }
+function h2ImgGet(k){ try{ return localStorage.getItem("companion_h2_" + k) || ""; }catch(_){ return ""; } }
+function paintH2(){
+  const d = h2All();
+  document.querySelectorAll("#h2Page [data-h2]").forEach((el) => { el.textContent = d[el.dataset.h2] || ""; });
+  H2_IMG_KEYS.forEach((k) => {
+    const el = document.querySelector(`#h2Page [data-h2img="${k}"]`); if (!el) return;
+    const url = h2ImgGet(k);
+    el.style.backgroundImage = url ? `url("${url}")` : "none";
+  });
+}
+function compressImg(file, max){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try{
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        const r = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * r); h = Math.round(h * r);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.8));
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+(function setupH2(){
+  const page = document.getElementById("h2Page"); if (!page) return;
+  const input = document.getElementById("h2ImgInput");
+  let pickKey = "";
+  let saveTimer = null;
+  const saveEl = (el) => { const d = h2All(); d[el.dataset.h2] = (el.textContent || "").trim(); h2SaveAll(d); };
+  // 文字：点一下直接打字；打着字就存（不依赖 blur，iOS 上点别处不一定触发）
+  page.addEventListener("input", (e) => {
+    const el = e.target.closest && e.target.closest("[data-h2]"); if (!el) return;
+    clearTimeout(saveTimer); saveTimer = setTimeout(() => saveEl(el), 350);
+  });
+  page.addEventListener("blur", (e) => {
+    const el = e.target.closest && e.target.closest("[data-h2]"); if (!el) return;
+    clearTimeout(saveTimer); saveEl(el);
+  }, true);
+  page.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); e.target.blur(); } });
+  // 图片槽：点一下就选图
+  page.addEventListener("click", (e) => {
+    const img = e.target.closest("[data-h2img]"); if (!img || !input) return;
+    pickKey = img.dataset.h2img; input.value = ""; input.click();
+  });
+  if (input) input.addEventListener("change", async () => {
+    const f = input.files && input.files[0]; if (!f || !pickKey) return;
+    const key = pickKey; pickKey = "";
+    try{
+      const data = await compressImg(f, key === "cover" ? 1200 : (key === "photo" ? 900 : 480));
+      try{ localStorage.setItem("companion_h2_" + key, data); }
+      catch(_){ showToast("手机存不下了，换张小一点的图"); return; }
+      paintH2();
+    }catch(_){ showToast("这张图读不出来，换一张试试"); }
+  });
+  paintH2();
+})();
+function applyHomeLayout(v){
+  const val = (String(v) === "2") ? "2" : "1";
+  document.documentElement.setAttribute("data-home", val);
+  document.querySelectorAll("[data-home-pick]").forEach((b) => b.classList.toggle("active", b.dataset.homePick === val));
+}
+(function setupHomeLayout(){
+  let v = "1"; try{ v = localStorage.getItem(H2_LAYOUT_KEY) || "1"; }catch(_){}
+  applyHomeLayout(v);
+  document.querySelectorAll("[data-home-pick]").forEach((b) => {
+    b.addEventListener("click", () => {
+      try{ localStorage.setItem(H2_LAYOUT_KEY, b.dataset.homePick); }catch(_){}
+      applyHomeLayout(b.dataset.homePick);
+      if (b.dataset.homePick === "2") paintH2();
+    });
+  });
 })();
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menuPanel && !menuPanel.classList.contains("hidden")) closeMenu();
