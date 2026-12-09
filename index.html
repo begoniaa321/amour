@@ -3197,50 +3197,50 @@
   .h2-page [contenteditable]:empty::before{ content: attr(data-ph); color: var(--text-faint); }
 
   /* 封面：黑块（填了图就是图），往下渐变成页面底色 */
-  .h2-cover{ position:relative; height: 158px; border-radius: 26px; overflow:hidden; background:#000;
+  .h2-cover{ position:relative; height: 134px; border-radius: 26px; overflow:hidden; background:#000;
     background-position:center; background-size:cover; background-repeat:no-repeat; }
   .h2-cover::after{ content:""; position:absolute; left:0; right:0; bottom:0; height: 62%;
     background: linear-gradient(180deg, rgba(0,0,0,0) 0%, var(--bg) 96%); pointer-events:none; }
   /* 头像：白圈压在封面下沿 */
-  .h2-av{ position:relative; z-index:2; width: 92px; height: 92px; margin: -50px auto 0; border-radius:50%;
+  .h2-av{ position:relative; z-index:2; width: 84px; height: 84px; margin: -44px auto 0; border-radius:50%;
     background:#000 center/cover no-repeat; border: 5px solid var(--bg); box-shadow: 0 8px 22px rgba(30,40,50,.10); }
-  .h2-name{ margin-top: 10px; text-align:center; font-size: 21px; font-weight: 700; color: var(--text); letter-spacing:.02em; line-height:1.35; }
-  .h2-line{ margin-top: 7px; text-align:center; font-size: 14.5px; color: var(--text-soft); line-height:1.5; }
+  .h2-name{ margin-top: 8px; text-align:center; font-size: 19px; font-weight: 700; color: var(--text); letter-spacing:.02em; line-height:1.35; }
+  .h2-line{ margin-top: 5px; text-align:center; font-size: 13.5px; color: var(--text-soft); line-height:1.5; }
 
   /* 三格：大字加粗深色，小字灰 */
-  .h2-stats{ display:flex; align-items:stretch; margin: 16px 4px 0; }
+  .h2-stats{ display:flex; align-items:stretch; margin: 12px 4px 0; }
   .h2-stat{ flex:1 1 0; min-width:0; text-align:center; padding: 0 2px; }
   .h2-stat + .h2-stat{ border-left: 1px solid var(--hairline); }
-  .h2-stat b{ display:block; font-size: 19px; font-weight: 700; color: var(--text); line-height:1.4; }
-  .h2-stat i{ display:block; margin-top: 3px; font-style:normal; font-size: 12.5px; color: var(--text-faint); line-height:1.4; }
+  .h2-stat b{ display:block; font-size: 17px; font-weight: 700; color: var(--text); line-height:1.4; }
+  .h2-stat i{ display:block; margin-top: 2px; font-style:normal; font-size: 11.5px; color: var(--text-faint); line-height:1.4; }
 
   /* 搜索样式条（纯装饰） */
-  .h2-pill{ display:flex; align-items:center; justify-content:center; gap: 8px; margin: 16px 4px 0; height: 44px;
+  .h2-pill{ display:flex; align-items:center; justify-content:center; gap: 8px; margin: 12px 4px 0; height: 40px;
     padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.9);
-    box-shadow: 0 8px 20px rgba(30,40,50,.05); color: var(--text-faint); font-size: 14px; }
+    box-shadow: 0 8px 20px rgba(30,40,50,.05); color: var(--text-faint); font-size: 13px; }
   .h2-pill svg{ width: 16px; height: 16px; flex: none; }
 
   /* 气泡 + 照片卡：照片卡绝对定位占右边，气泡在左边（尺寸照她那张图的比例） */
-  .h2-chat{ position:relative; margin-top: 14px; height: 186px; }
-  .h2-photo{ position:absolute; right: 0; top: 0; width: 54%; height: 168px; border-radius: 22px; background:#000;
+  .h2-chat{ position:relative; margin-top: 10px; height: 160px; }
+  .h2-photo{ position:absolute; right: 0; top: 0; width: 52%; height: 146px; border-radius: 20px; background:#000;
     background-position:center; background-size:cover; background-repeat:no-repeat; }
-  .h2-row{ position:relative; z-index:2; display:flex; align-items:flex-start; gap: 8px; margin-top: 46px; max-width: 44%; }
+  .h2-row{ position:relative; z-index:2; display:flex; align-items:flex-start; gap: 7px; margin-top: 40px; max-width: 44%; }
   .h2-row + .h2-row{ margin-top: 12px; margin-left: 14%; max-width: 42%; }
-  .h2-av-sm{ flex:none; width: 34px; height: 34px; border-radius:50%; background:#000 center/cover no-repeat; }
+  .h2-av-sm{ flex:none; width: 30px; height: 30px; border-radius:50%; background:#000 center/cover no-repeat; }
   .h2-bub{ padding: 8px 13px; border-radius: 15px; background: rgba(255,255,255,.94); color: var(--text);
-    font-size: 14px; line-height: 1.45; box-shadow: 0 6px 16px rgba(30,40,50,.05); word-break: break-word; }
+    font-size: 13px; line-height: 1.4; box-shadow: 0 6px 16px rgba(30,40,50,.05); word-break: break-word; }
 
   /* 电台（纯文字） */
-  .h2-radio{ margin-top: 16px; text-align:center; }
+  .h2-radio{ margin-top: 12px; text-align:center; }
   .h2-radio-row{ display:flex; align-items:center; justify-content:center; gap: 8px; }
   .h2-wave{ font-size: 10px; letter-spacing: .08em; color: var(--text-faint); }
-  .h2-radio-name{ font-size: 11px; letter-spacing: .32em; color: var(--text-faint); text-transform: uppercase; }
-  .h2-time{ margin-top: 9px; font-size: 12px; letter-spacing:.16em; color: var(--text-faint); }
-  .h2-lyric{ margin-top: 14px; display:flex; align-items:flex-start; justify-content:center; gap: 6px;
-    font-size: 15px; line-height: 1.8; color: var(--text-soft); }
+  .h2-radio-name{ font-size: 10px; letter-spacing: .3em; color: var(--text-faint); text-transform: uppercase; }
+  .h2-time{ margin-top: 7px; font-size: 11px; letter-spacing:.16em; color: var(--text-faint); }
+  .h2-lyric{ margin-top: 10px; display:flex; align-items:flex-start; justify-content:center; gap: 5px;
+    font-size: 13.5px; line-height: 1.7; color: var(--text-soft); }
   .h2-q{ flex:none; color: var(--text-faint); font-size: 15px; }
-  .h2-meta{ margin-top: 14px; display:flex; align-items:center; justify-content:center; gap: 6px;
-    font-size: 12.5px; color: var(--text-faint); }
+  .h2-meta{ margin-top: 10px; display:flex; align-items:center; justify-content:center; gap: 6px;
+    font-size: 11.5px; color: var(--text-faint); }
   .h2-meta svg{ width: 15px; height: 15px; }
   .h2-meta span:first-of-type{ margin-right: 18px; }
 
