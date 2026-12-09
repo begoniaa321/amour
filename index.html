@@ -514,6 +514,9 @@
   .topbtn:active{ transform: scale(.9); }
   .topbtn svg{ width:24px; height:24px; display:block; }
   .topbtn.more svg{ width:22px; height:22px; }
+  /* 12-09：信件 / 朋友圈搬进 ⋮ 菜单以后，未读的小红点挪到这个按钮上 */
+  .topbtn.more{ position:relative; }
+  .topbtn.more.has-dot::after{ content:""; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:#e5534b; box-shadow:0 0 0 2px rgba(255,255,255,.85); }
   .topbtn.terminal.active{ color:var(--accent); }
   .session-pop{
     position:absolute;
@@ -3707,17 +3710,11 @@
           </button>
         </div>
         <div class="home-grid bottom" data-space="grid1">
-          <button class="glass home-tile" type="button" data-menu="cards" data-tune="t-cards" data-glass><b>Cards</b><span>字卡库</span></button>
-          <button class="glass home-tile" type="button" data-menu="letter" data-tune="t-letter" data-glass><b>Letter</b><span>写信 · 收信</span><i class="dot hidden" id="letterDot"></i></button>
+          <button class="glass home-tile wide" type="button" data-menu="cards" data-tune="t-cards" data-glass><b>Cards</b><span>字卡库</span></button>
         </div>
       </section>
-      <!-- 第二页：朋友圈（12-09 塔罗 / 涂鸦本 / 统计 / 今日情话 都删了） -->
-      <section class="home-pg home-pg2">
-        <div class="home-grid bottom" data-space="grid2">
-          <button class="glass home-tile wide" type="button" data-menu="moments" data-tune="t-moments" data-glass><b>Moments</b><span>朋友圈</span><i class="dot hidden" id="momDot"></i></button>
-        </div>
-      </section>
-      <!-- 第三页：一起听（整页） -->
+      <!-- 12-09：朋友圈、写信都搬进聊天页的 ⋮ 菜单了，这一页空掉所以删了 -->
+      <!-- 第二页：一起听（整页） -->
       <section class="home-pg">
         <section class="glass home-music" data-tune="music" data-glass data-space="music">
           <div class="memo-head"><span>一起听</span><span class="en">MUSIC</span></div>
@@ -3741,7 +3738,7 @@
         </section>
       </section>
     </div>
-    <div class="home-dots" id="homeDots"><i class="on"></i><i></i><i></i></div>
+    <div class="home-dots" id="homeDots"><i class="on"></i><i></i></div>
   </div>
 </div>
 
@@ -3766,6 +3763,9 @@
   <button type="button" data-cm="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>搜索聊天记录</button>
   <button type="button" data-cm="date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>按日期查找</button>
   <button type="button" data-cm="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M9.5 18V5M15 18v-6M20.5 18V8"/></svg>高频词</button>
+  <!-- 12-09：朋友圈、写信 从主页搬进这里（跟微信一样，聊天里点右上角什么都有） -->
+  <button type="button" data-cm="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="3"/></svg>朋友圈</button>
+  <button type="button" data-cm="letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>写信 · 收信</button>
   <button type="button" data-cm="setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>设置</button>
 </div>
 
@@ -4975,6 +4975,8 @@ var Words = (function(){
     toggleChatMenu(false);
     if (b.dataset.cm === "setting") showTab("setting");
     else if (b.dataset.cm === "words") Words.open();
+    else if (b.dataset.cm === "moments") Moments.open();      // 12-09：朋友圈搬到这里
+    else if (b.dataset.cm === "letter") openLetters();        // 12-09：写信搬到这里
     else if (Search) Search.open(b.dataset.cm === "date" ? "date" : "kw");
   });
 })();
@@ -9657,6 +9659,15 @@ const taName = () => (peerNameEl && peerNameEl.textContent.trim()) || "TA";
 function refreshLetterDot(){
   const dot = document.getElementById("letterDot");
   if (dot) dot.classList.toggle("hidden", !EwLetters.unread());
+  refreshMenuDot();
+}
+/* 12-09：信件 / 朋友圈都搬进聊天页的 ⋮ 菜单了，未读的小红点放到那个按钮上（两边任一未读就亮） */
+function refreshMenuDot(){
+  const b = document.getElementById("moreBtn"); if (!b) return;
+  let u = false;
+  try{ if (typeof EwLetters !== "undefined" && EwLetters.unread()) u = true; }catch(_){}
+  try{ if (typeof EwMoments !== "undefined" && EwMoments.unread()) u = true; }catch(_){}
+  b.classList.toggle("has-dot", u);
 }
 function letterFoot(back, act){
   const b = $("#letterBack"), a = $("#letterAct");
@@ -10128,6 +10139,7 @@ var Moments = (function(){
 function refreshMomDot(){
   const dot = document.getElementById("momDot");
   if (dot) dot.classList.toggle("hidden", !EwMoments.unread());
+  refreshMenuDot();
 }
 
 /* ── 戳一戳 · 捏一捏 · 亲亲 · 抱抱（照 Sean 那个站）──
@@ -11983,9 +11995,9 @@ const EwMusic = (() => {
   $("#hmPlay").addEventListener("click", togglePlay);
   $("#hmPrev").addEventListener("click", () => step(-1));
   $("#hmNext").addEventListener("click", () => step(1));
-  // 翻到第三页时再去拿歌单（刚打开 App 可能还没登录好）
+  // 翻到第二页（一起听）时再去拿歌单（刚打开 App 可能还没登录好）；12-09 只剩两页，阈值跟着改
   const pager = $("#homePager");
-  if (pager) pager.addEventListener("scroll", () => { if (!loaded && pager.scrollLeft > pager.clientWidth * 1.5) loadSongs(); }, { passive: true });
+  if (pager) pager.addEventListener("scroll", () => { if (!loaded && pager.scrollLeft > pager.clientWidth * 0.5) loadSongs(); }, { passive: true });
   setTimeout(() => loadSongs(), 1200);
 
   if ("mediaSession" in navigator){
