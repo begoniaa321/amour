@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Ember</title>
+<title>Amour</title>
 <!-- 一打开就决定：有密钥 → 不闪密钥登录页；设过 4 位密码 → 直接盖上密码锁（等后面的大脚本跑完再接管） -->
 <script>document.documentElement.classList.add("boot-authed");/* Elsewhere：纯本地，不登录 */</script>
 
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#F4F4F5">
 <!-- iOS launch mode is manifest-only; legacy Apple fullscreen meta breaks bottom viewport. -->
 
-<meta name="apple-mobile-web-app-title" content="Ember"><!-- 10-21 从 LINK 复制出来改成字卡网站 Elsewhere（原项目叫 Tidal Echo，代码里的署名保留） -->
+<meta name="apple-mobile-web-app-title" content="Amour"><!-- 10-21 从 LINK 复制出来改成字卡网站 Elsewhere（原项目叫 Tidal Echo，代码里的署名保留） -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2">
 
@@ -1948,7 +1948,7 @@
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
     background-color: var(--bg);
-    background-image: var(--menu-wall-default);
+    background-image: var(--wall-home1, var(--menu-wall-default));
     background-size: cover; background-position: center;
     overflow: hidden;
   }
@@ -3113,7 +3113,9 @@
   .home-dots i.on{ opacity: .9; width: 16px; border-radius: 3px; }
 
   /* ═══ 主页1（12-10，照 Phase 的家）：细线 + 衬线 + 大图 + 圆头像 + 名字 + 竖线引言 ═══ */
-  .home-hero{ position:relative; z-index:1; display:flex; flex-direction:column; width:100%; }
+  .home-hero{ position:relative; z-index:1; display:flex; flex-direction:column; width:100%; margin-block: auto; }   /* 12-10 她说太靠上：让它大致居中 */
+  .home-hero .is-ph{ color: var(--text-faint); }
+  .home-hero [data-h1]{ cursor: text; }
   .hh-head{ display:flex; flex-direction:column; }
   .hh-rule{ height:1px; background: var(--hairline); }
   .hh-cap{ min-height: 20px; padding: 13px 6px; text-align:center;
@@ -3141,7 +3143,7 @@
   .h2-page{ position:absolute; inset:0; z-index:1; display:none; flex-direction:column;
     background-color: var(--bg);
     /* 12-10：主页2 也跟全局壁纸走（设置 → 壁纸 → 全局壁纸，主页1/2 一起换）；上面盖一层白纱，字才看得清 */
-    background-image: linear-gradient(rgba(255,255,255,.58), rgba(255,255,255,.58)), var(--menu-wall-default);
+    background-image: linear-gradient(rgba(255,255,255,.58), rgba(255,255,255,.58)), var(--wall-home2, var(--menu-wall-default));
     background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat; }
   .h2-page::before{ content:""; position:absolute; inset:0; background: var(--scrim); pointer-events:none; }
   html[data-home="2"] .menu-page{ display:none; }
@@ -3627,11 +3629,21 @@
 
       <!-- 壁纸 -->
       <section class="settings-card">
-        <div class="settings-label">壁纸 <i class="info-i" title="用你手机里的照片当壁纸，只存在这台手机上。聊天壁纸＝聊天页的背景；全局壁纸＝菜单、设置、登录页的背景">i</i></div>
+        <div class="settings-label">壁纸 <i class="info-i" title="用你手机里的照片当壁纸，只存在这台手机上。聊天壁纸＝聊天页的背景；主页1 / 主页2 各自一张，互不影响；全局壁纸＝设置、登录页的背景">i</i></div>
         <div class="wall-row">
           <span class="wall-name">聊天壁纸</span>
           <button type="button" class="loop-btn primary" data-wall-pick="chat">换一张</button>
           <button type="button" class="loop-btn" data-wall-reset="chat">恢复默认</button>
+        </div>
+        <div class="wall-row">
+          <span class="wall-name">主页1 壁纸</span>
+          <button type="button" class="loop-btn primary" data-wall-pick="home1">换一张</button>
+          <button type="button" class="loop-btn" data-wall-reset="home1">恢复默认</button>
+        </div>
+        <div class="wall-row">
+          <span class="wall-name">主页2 壁纸</span>
+          <button type="button" class="loop-btn primary" data-wall-pick="home2">换一张</button>
+          <button type="button" class="loop-btn" data-wall-reset="home2">恢复默认</button>
         </div>
         <div class="wall-row">
           <span class="wall-name">全局壁纸</span>
@@ -3694,7 +3706,7 @@
 
       <!-- 备份：把这台手机上的设置存成一个文件，删了图标重装后能导回来 -->
       <section class="settings-card">
-        <div class="settings-label">备份 <i class="info-i" title="Ember 没有服务器，聊天记录、字卡、装扮全都只存在这台手机上，删掉桌面图标或者清浏览器数据就没了。记得常导出一份存好">i</i></div>
+        <div class="settings-label">备份 <i class="info-i" title="Amour 没有服务器，聊天记录、字卡、装扮全都只存在这台手机上，删掉桌面图标或者清浏览器数据就没了。记得常导出一份存好">i</i></div>
         <div class="backup-row">
           <button type="button" class="loop-btn primary" id="backupExport">导出备份</button>
           <button type="button" class="loop-btn" id="backupImport">导入备份</button>
@@ -3789,7 +3801,7 @@
           <!-- 原来最上面那两层英文（THE MOON / No. / 日期）去掉了，换成一行她自己打的字 -->
           <div class="hh-head">
             <div class="hh-rule" aria-hidden="true"></div>
-            <div class="hh-cap" id="hhTop" contenteditable="true" spellcheck="false" data-ph="点一下写字"></div>
+            <div class="hh-cap" id="hhTop" data-h1="top" data-ph="点一下写字"></div>
             <div class="hh-rule" aria-hidden="true"></div>
           </div>
 
@@ -3802,7 +3814,7 @@
 
           <div class="hh-quote">
             <span class="hh-bar" aria-hidden="true"></span>
-            <div class="hh-qtext" id="homeQuoteText" contenteditable="true" spellcheck="false" data-ph="点一下写字"></div>
+            <div class="hh-qtext" id="homeQuoteText" data-h1="line" data-ph="点一下写字"></div>
           </div>
         </div>
       </section>
@@ -4143,7 +4155,7 @@
 
 /* ── identity / branding — the ONE place to set names + app title ── */
 const CONFIG = {
-  APP_NAME:   "Ember",   // app + menu title (and manifest, set there too)
+  APP_NAME:   "Amour",   // app + menu title (and manifest, set there too)
   AI_NAME:    "TA",           // 默认叫 TA，她在聊天里改备注
   HUMAN_NAME: "你",           // how you're referred to in narration (rarely shown)
   SINCE:      "2026/09/25",   // "together since" date YYYY/MM/DD for the menu counter ("" hides it)
@@ -4219,7 +4231,7 @@ const WALLS = { light: "chat-light.webp", harbor: "chat-harbor.webp", angel: "ch
                 ribbon: "chat-light.webp", lace: "chat-light.webp", frost: "chat-light.webp",
                 babyangel: "chat-light.webp", icyviolet: "chat-light.webp" };
 /* 自定义壁纸（只存在这台手机上）：chat = 聊天页背景；global = 菜单 / 设置 / 登录页背景 */
-const WALL_KEYS = { chat: "companion_wall_chat", global: "companion_wall_global", list: "companion_wall_list", card: "companion_wall_card" };   // list = 聊天列表、card = 主页大卡片上半的图（10-10）
+const WALL_KEYS = { chat: "companion_wall_chat", global: "companion_wall_global", list: "companion_wall_list", card: "companion_wall_card", home1: "companion_wall_home1", home2: "companion_wall_home2" };   // list = 聊天列表、card = 主页大卡片上半的图（10-10）
 function loadWall(which){ try{ return localStorage.getItem(WALL_KEYS[which]) || ""; }catch(_){ return ""; } }
 function chatWallUrl(){ return loadWall("chat") || WALLS[currentTheme()] || WALLS.light; }
 /* 手机最顶上状态栏那条的颜色 = 当前页面壁纸最上面的颜色（Home/Setting 用全局壁纸，聊天用聊天壁纸） */
@@ -4268,6 +4280,16 @@ function applyGlobalWall(){
     sampleTopInto(harbor ? "menu-harbor.webp" : "menu-light.webp", ["home"]);
     wallTop.setting = "";   // 设置页没换全局壁纸时用的是聊天的默认壁纸
   }
+  applyHomeWalls();
+}
+/* 12-10：主页1 / 主页2 各自一张壁纸，互不影响；没挑过就跟着全局壁纸 */
+function applyHomeWalls(){
+  const de = document.documentElement;
+  const w1 = loadWall("home1"), w2 = loadWall("home2");
+  if (w1) de.style.setProperty("--wall-home1", `url("${w1}")`); else de.style.removeProperty("--wall-home1");
+  if (w2) de.style.setProperty("--wall-home2", `url("${w2}")`); else de.style.removeProperty("--wall-home2");
+  const active = (de.getAttribute("data-home") === "2") ? w2 : w1;   // 状态栏颜色跟着现在这套主页
+  if (active) sampleTopInto(active, ["home"]); else wallTop.home = "";
 }
 function compressWall(file){
   return new Promise((resolve, reject) => {
@@ -4804,7 +4826,7 @@ var CardLib = (function(){
     const a = document.createElement("a");
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     a.href = URL.createObjectURL(blob);
-    a.download = `Ember-字卡-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
+    a.download = `Amour-字卡-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -5157,7 +5179,7 @@ const BACKUP_SKIP = /^companion_(secret|push|deleted_ids)|cache|history/i;   // 
     const moments = EwMoments.all();   // 朋友圈也是
     const stickers = await EwStickers.load();   // 她导入的表情包（缩小过，不大）
     const d = new Date(), pad = (n) => String(n).padStart(2, "0");
-    const name = `Ember-备份-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+    const name = `Amour-备份-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
     const blob = new Blob([JSON.stringify({ app: "elsewhere", v: 1, at: d.toISOString(), data, presets, msgs, letters, moments, stickers })], { type: "application/json" });
     const f = new File([blob], name, { type: "application/json" });
     try{
@@ -5178,7 +5200,7 @@ const BACKUP_SKIP = /^companion_(secret|push|deleted_ids)|cache|history/i;   // 
     try{ obj = JSON.parse(await f.text()); }catch(_){ say("这个文件读不出来，是不是选错了"); return; }
     // LINK 导出的装扮备份（tidal-echo）也认：只拿装扮，没有聊天和字卡
     const fromLink = obj && obj.app === "tidal-echo";
-    if (!obj || !(obj.app === "elsewhere" || fromLink) || !obj.data || typeof obj.data !== "object"){ say("这不是 Ember 的备份文件哦"); return; }
+    if (!obj || !(obj.app === "elsewhere" || fromLink) || !obj.data || typeof obj.data !== "object"){ say("这不是 Amour 的备份文件哦"); return; }
     if (!confirm(fromLink ? "这是 LINK 的装扮备份，导入后壁纸、字体、气泡这些会换成 LINK 的样子，确定吗？"
                           : "导入后，现在的聊天记录、信、字卡和装扮都会被备份里的替换掉，确定吗？")) return;
     let n = 0;
@@ -5430,37 +5452,28 @@ function applyMe(){
   const sav = $("#meAvatarBtn");
   if (sav){ sav.style.backgroundImage = url ? `url("${url}")` : ""; sav.textContent = url ? "" : meName().slice(0, 1); }
 }
-/* 12-09：名言库删了。主页1 卡片上那句话改成她自己填（空着显示「点一下写字」） */
+/* 12-09：名言库删了。主页1 那两处字都改成她自己填，点一下弹「编辑」面板（12-10 改成跟主页2 一样） */
 const HOME_LINE_KEY = "companion_home_line";
-function paintQuote(){
-  const el = $("#homeQuoteText"); if (!el) return;
-  let v = ""; try{ v = localStorage.getItem(HOME_LINE_KEY) || ""; }catch(_){}
-  el.textContent = v;
-}
-function bindHomeLine(){
-  const el = $("#homeQuoteText"); if (!el) return;
-  let t = null;
-  const save = () => { try{ localStorage.setItem(HOME_LINE_KEY, (el.textContent || "").trim()); }catch(_){} };
-  el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(save, 350); });   // 打着字就存，不指望 blur
-  el.addEventListener("blur", () => { clearTimeout(t); save(); });
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); el.blur(); }
-  });
-}
-/* 12-10：主页1 顶上那行字（原来 THE MOON + No./日期 那两层英文），她自己打，存本机 */
 const HOME_TOP_KEY = "companion_home_top";
-function paintHomeTop(){
-  const el = $("#hhTop"); if (!el) return;
-  let v = ""; try{ v = localStorage.getItem(HOME_TOP_KEY) || ""; }catch(_){}
-  el.textContent = v;
+function paintSlot(el, v){
+  if (!el) return;
+  el.textContent = v || (el.dataset.ph || "点一下写字");
+  el.classList.toggle("is-ph", !v);
 }
-function bindHomeTop(){
-  const el = $("#hhTop"); if (!el) return;
-  let t = null;
-  const save = () => { try{ localStorage.setItem(HOME_TOP_KEY, (el.textContent || "").trim()); }catch(_){} };
-  el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(save, 350); });
-  el.addEventListener("blur", () => { clearTimeout(t); save(); });
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); el.blur(); } });
+function paintQuote(){
+  let v = ""; try{ v = localStorage.getItem(HOME_LINE_KEY) || ""; }catch(_){}
+  paintSlot($("#homeQuoteText"), v);
+}
+function paintHomeTop(){
+  let v = ""; try{ v = localStorage.getItem(HOME_TOP_KEY) || ""; }catch(_){}
+  paintSlot($("#hhTop"), v);
+}
+function bindHome1Slots(){
+  const hero = document.querySelector(".home-hero"); if (!hero) return;
+  hero.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-h1]");
+    if (el && window.__openTextSheet) window.__openTextSheet(el);
+  });
 }
 // 10-11 她说不用了：今日备忘、经期、角色扮演书架、手环数据都删了（备份在 my-deploy/removed-2026-10-11/）
 function loadHome(){
@@ -5468,7 +5481,7 @@ function loadHome(){
   applyMe(); paintQuote(); paintHomeTop();
 }
 (function setupHome(){
-  bindHomeLine(); bindHomeTop();
+  bindHome1Slots();
   const pager = $("#homePager"), dots = $("#homeDots");
   if (pager && dots) pager.addEventListener("scroll", () => {
     const i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
@@ -5545,11 +5558,25 @@ function compressImg(file, max){
   const sheet = document.getElementById("h2Sheet");
   const sheetInput = document.getElementById("h2SheetInput");
   let pickKey = "", editEl = null;
-  // 文字：点一下弹「编辑」面板（照她发的图：标题+×、大输入框、保存）
+  // 文字：点一下弹「编辑」面板（照她发的图：标题+×、大输入框、保存）。主页1 那两处字也用这个面板
+  function editGet(el){
+    if (el.dataset.h2) return h2All()[el.dataset.h2] || "";
+    if (el.dataset.h1 === "top"){ try{ return localStorage.getItem(HOME_TOP_KEY) || ""; }catch(_){ return ""; } }
+    try{ return localStorage.getItem(HOME_LINE_KEY) || ""; }catch(_){ return ""; }
+  }
+  function editSet(el, val){
+    if (el.dataset.h2){ const d = h2All(); d[el.dataset.h2] = val; h2SaveAll(d); return; }
+    if (el.dataset.h1 === "top"){ try{ localStorage.setItem(HOME_TOP_KEY, val); }catch(_){} return; }
+    try{ localStorage.setItem(HOME_LINE_KEY, val); }catch(_){}
+  }
+  function repaintAll(){
+    try{ paintH2(); }catch(_){}
+    try{ paintHomeTop(); paintQuote(); }catch(_){}
+  }
   function openSheet(el){
     if (!sheet || !sheetInput) return;
     editEl = el;
-    sheetInput.value = (h2All()[el.dataset.h2] || "");
+    sheetInput.value = editGet(el);
     sheet.classList.remove("hidden");
     setTimeout(() => { try{ sheetInput.focus(); }catch(_){} }, 140);
   }
@@ -5561,8 +5588,8 @@ function compressImg(file, max){
   }
   function saveSheet(){
     if (!editEl) return closeSheet();
-    const d = h2All(); d[editEl.dataset.h2] = (sheetInput.value || "").trim();
-    h2SaveAll(d); closeSheet(); paintH2();
+    editSet(editEl, (sheetInput.value || "").trim());
+    closeSheet(); repaintAll();
   }
   page.addEventListener("click", (e) => {
     const img = e.target.closest("[data-h2img]");
@@ -5570,6 +5597,7 @@ function compressImg(file, max){
     const el = e.target.closest("[data-h2]");
     if (el) openSheet(el);
   });
+  window.__openTextSheet = openSheet;   // 主页1 的两处字也用它
   if (sheet){
     document.getElementById("h2SheetX").addEventListener("click", closeSheet);
     document.getElementById("h2SheetScrim").addEventListener("click", closeSheet);
@@ -5591,6 +5619,7 @@ function compressImg(file, max){
 function applyHomeLayout(v){
   const val = (String(v) === "2") ? "2" : "1";
   document.documentElement.setAttribute("data-home", val);
+  try{ applyHomeWalls(); }catch(_){}
   document.querySelectorAll("[data-home-pick]").forEach((b) => b.classList.toggle("active", b.dataset.homePick === val));
 }
 (function setupHomeLayout(){
@@ -5685,7 +5714,7 @@ document.addEventListener("click", e => {
     try{ localStorage.removeItem(WALL_KEYS[reset.dataset.wallReset]); }catch(_){}
     if (reset.dataset.wallReset === "chat"){ applyWall(chatWallUrl()); apiNotice("wall"); }
     else if (reset.dataset.wallReset === "list") applyListWall();
-    else if (reset.dataset.wallReset === "card") applyCardWall();
+    else if (reset.dataset.wallReset === "card") applyCardWall(); else if (reset.dataset.wallReset === "home1" || reset.dataset.wallReset === "home2"){ applyHomeWalls(); }
     else applyGlobalWall();
     paintWallHint();
     showToast("已恢复默认壁纸");
@@ -5794,9 +5823,9 @@ if (wallInput) wallInput.addEventListener("change", async () => {
     const dataUrl = await compressWall(file);
     try{ localStorage.setItem(WALL_KEYS[wallPicking], dataUrl); }
     catch(_){ showToast("这张图太大了，存不下，换一张试试"); return; }
-    if (wallPicking === "chat") applyWall(chatWallUrl()); else if (wallPicking === "list") applyListWall(); else if (wallPicking === "card") applyCardWall(); else applyGlobalWall();
+    if (wallPicking === "chat") applyWall(chatWallUrl()); else if (wallPicking === "list") applyListWall(); else if (wallPicking === "card") applyCardWall(); else if (wallPicking === "home1" || wallPicking === "home2") applyHomeWalls(); else applyGlobalWall();
     paintWallHint();
-    showToast({ chat: "聊天壁纸换好啦", list: "聊天列表壁纸换好啦", card: "主页卡片图换好啦" }[wallPicking] || "全局壁纸换好啦");
+    showToast({ chat: "聊天壁纸换好啦", list: "聊天列表壁纸换好啦", card: "主页卡片图换好啦", home1: "主页1 壁纸换好啦", home2: "主页2 壁纸换好啦" }[wallPicking] || "全局壁纸换好啦");
     if (wallPicking === "chat") apiNotice("wall");
   }catch(_){
     showToast("这张图读不出来，换一张试试");
@@ -10544,7 +10573,7 @@ const EwNotify = (() => {
     if (!("Notification" in window)){ showToast("这个浏览器不支持通知，iPhone 要先「添加到主屏幕」再从图标打开", 3200); return false; }
     let p = Notification.permission;
     if (p === "default") p = await Notification.requestPermission();
-    if (p !== "granted"){ showToast("没拿到通知权限，要去手机设置里给 Ember 打开", 3000); return false; }
+    if (p !== "granted"){ showToast("没拿到通知权限，要去手机设置里给 Amour 打开", 3000); return false; }
     try{ localStorage.setItem(KEY, "on"); }catch(_){}
     return true;
   }
