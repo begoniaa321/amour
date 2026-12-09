@@ -3118,6 +3118,8 @@
   .home-hero{ position:relative; z-index:1; display:flex; flex-direction:column; width:100%; flex:1 1 auto; }   /* 12-10 撑满整页，好让引言落在剩下空间的中间 */
   .home-hero .is-ph{ color: var(--text-faint); }
   .home-hero [data-h1]{ cursor: text; }
+  /* 12-10 她要「输入框里打了回车，显示就分两行」：所有可编辑的地方都按原样保留换行 */
+  .home-hero [data-h1], .h2-page [data-h2]{ white-space: pre-wrap; }
   .hh-head{ display:flex; flex-direction:column; }
   .hh-rule{ height:1px; background: var(--hairline); }
   .hh-cap{ min-height: 20px; padding: 14px 6px 12px; text-align:center;
@@ -3199,9 +3201,9 @@
   /* 电台（纯文字） */
   .h2-radio{ margin-top: 12px; text-align:center; }
   .h2-time{ margin-top: 2px; font-size: 11px; letter-spacing:.16em; color: var(--text-faint); }
-  .h2-lyric{ margin-top: 10px; display:flex; align-items:flex-start; justify-content:center; gap: 5px;
+  .h2-lyric{ margin-top: 10px; text-align:center;
     font-size: 13.5px; line-height: 1.7; color: var(--text-soft); }
-  .h2-q{ flex:none; color: var(--text-faint); font-size: 15px; }
+  .h2-q{ color: var(--text-faint); font-size: 15px; }
   /* 12-10 她要的：歌词那处比别的「自定义」深一号（加黑） */
   .h2-lyric > span[data-h2]{ color: var(--text); font-weight: 500; }
   .h2-meta{ margin-top: 10px; display:flex; align-items:center; justify-content:center; gap: 6px;
