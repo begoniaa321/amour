@@ -1657,6 +1657,15 @@
   .cl-empty{ padding:22px 16px; color:var(--text-faint); font-size:14px; text-align:center; }
   .cl-sec-row{ display:flex; align-items:center; justify-content:space-between; }
   .cl-pick{ border:0; background:transparent; color:var(--text-soft); font:inherit; font-size:13px; padding:2px 0; }
+  /* 字卡库：分类列表能收起来（照 Setting 字体那条「换字体」，12-09 她要的）；平时显示几类几张，点「展开」才露出列表 */
+  .cl-fold summary{ list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 16px 8px; cursor:pointer; }
+  .cl-fold summary::-webkit-details-marker{ display:none; }
+  .cl-fold-now{ min-width:0; font-size:13px; color:var(--text-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cl-fold-toggle{ flex:none; font-size:13px; padding:5px 11px; border-radius:999px; background:rgba(140,160,176,.14); color:var(--text-soft); }
+  .cl-fold-toggle::after{ content:" ▾"; }
+  .cl-fold[open] .cl-fold-toggle::after{ content:" ▴"; }
+  .cl-fold[open] .cl-fold-toggle{ font-size:0; padding:5px 11px; }
+  .cl-fold[open] .cl-fold-toggle::before{ content:"收起"; font-size:13px; }
   .cl-pickbar{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--hairline); font-size:14px; color:var(--text); }
   .cl-pickbar span{ flex:1; }
   .cl-ck{ flex:none; width:20px; height:20px; margin-top:2px; border-radius:50%; border:1.5px solid var(--text-faint); }
@@ -4349,6 +4358,8 @@ var CardLib = (function(){
   let catId = null, newUses = new Set(["reply"]), closeTimer = null;
   const openFuncs = new Set();   // 「每个功能用哪些字卡」里点开着的那几个（重画时保持打开）
   let picking = false, picked = new Set();   // 多选删除（10-22）：分类页选分类，分类里选字卡
+  let catsOpen = true;   // 「分类」列表是展开还是收着（12-09 她要能收起来；记在本机，下次打开还是上次那样）
+  try{ if (localStorage.getItem("companion_cards_fold") === "1") catsOpen = false; }catch(_){}
   const esc = (s) => escapeHtml(String(s == null ? "" : s));
   const stopPick = () => { picking = false; picked = new Set(); };
   const pickBar = (total) => `<div class="cl-pickbar">
@@ -4365,6 +4376,7 @@ var CardLib = (function(){
     // step 默认 1（整数）；写信的概率那两格传 0.5，可以填小数（她要 0.5%/小时，整数只能 1%）
     const num = (k, min, max, step = 1) => `<input type="number" inputmode="${step < 1 ? "decimal" : "numeric"}" data-k="${k}" data-step="${step}" min="${min}" max="${max}" step="${step}" value="${c[k]}">`;
     const cats = EwCards.cats();
+    const total = cats.reduce((n, x) => n + EwCards.count(x.id), 0);
     const list = cats.length ? cats.map(cat => `<div class="cv-row cl-cat" role="button" tabindex="0" data-cat="${esc(cat.id)}">
           <span class="cv-av">${esc(cat.name.slice(0, 1))}</span>
           <div class="cv-main"><div class="cv-top"><span class="cv-name">${esc(cat.name)}</span><span class="cv-time">${EwCards.count(cat.id)} 张</span></div>
@@ -4385,7 +4397,10 @@ var CardLib = (function(){
       <div class="cl-sec">每个功能用哪些字卡</div>
       <div class="glass cl-set cl-funcs">${funcs}</div>
       <div class="cl-sec cl-sec-row"><span>分类</span>${cats.length ? `<button type="button" class="cl-pick" data-pk="start">多选</button>` : ""}</div>
-      ${list}
+      ${cats.length ? `<details class="cl-fold" data-fold="cats"${catsOpen ? " open" : ""}>
+        <summary><span class="cl-fold-now">${cats.length} 个分类 · 共 ${total} 张</span><span class="cl-fold-toggle">展开</span></summary>
+        ${list}
+      </details>` : list}
       <div class="cl-new">
         <input id="clNewName" type="text" maxlength="20" placeholder="新分类的名字">
         <div class="cl-new-uses"><small>给哪些功能用（可以多选，以后也能改）</small><span class="cl-chips">${Object.entries(EwCards.USES).map(([k, v]) => `<button type="button" data-use="${k}" class="cl-on${newUses.has(k) ? " on" : ""}">${v}</button>`).join("")}</span></div>
@@ -4469,7 +4484,13 @@ var CardLib = (function(){
   }
   function paint(){ if (catId) paintCat(catId); else paintHome(); }
   body.addEventListener("toggle", (e) => {   // 记住哪些功能是点开的（toggle 不冒泡，用捕获）
-    const d = e.target; if (!d.dataset || !d.dataset.func) return;
+    const d = e.target; if (!d.dataset) return;
+    if (d.dataset.fold === "cats"){   // 分类列表收起/展开：记在本机，重画（.cl 里每次改动都会重画）也不丢
+      catsOpen = d.open;
+      try{ localStorage.setItem("companion_cards_fold", catsOpen ? "0" : "1"); }catch(_){}
+      return;
+    }
+    if (!d.dataset.func) return;
     d.open ? openFuncs.add(d.dataset.func) : openFuncs.delete(d.dataset.func);
   }, true);
 
