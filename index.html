@@ -1666,6 +1666,9 @@
   .cl-fold[open] .cl-fold-toggle::after{ content:" ▴"; }
   .cl-fold[open] .cl-fold-toggle{ font-size:0; padding:5px 11px; }
   .cl-fold[open] .cl-fold-toggle::before{ content:"收起"; font-size:13px; }
+  /* 下面那些「xx 设置」也照这个收起来：不展开时整块只剩一行名字 + 「展开」（12-09 她要的） */
+  .cl-fold-sec summary{ padding:14px 16px 4px; }
+  .cl-fold-title{ min-width:0; font-size:12.5px; letter-spacing:.06em; color:var(--text-faint); }
   .cl-pickbar{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--hairline); font-size:14px; color:var(--text); }
   .cl-pickbar span{ flex:1; }
   .cl-ck{ flex:none; width:20px; height:20px; margin-top:2px; border-radius:50%; border:1.5px solid var(--text-faint); }
@@ -4360,6 +4363,8 @@ var CardLib = (function(){
   let picking = false, picked = new Set();   // 多选删除（10-22）：分类页选分类，分类里选字卡
   let catsOpen = true;   // 「分类」列表是展开还是收着（12-09 她要能收起来；记在本机，下次打开还是上次那样）
   try{ if (localStorage.getItem("companion_cards_fold") === "1") catsOpen = false; }catch(_){}
+  let secOpen = new Set();   // 哪些「xx 设置」是点开的；默认全收着，只留名字（12-09 她要的）
+  try{ const s = JSON.parse(localStorage.getItem("companion_cards_secs") || "[]"); if (Array.isArray(s)) secOpen = new Set(s); }catch(_){}
   const esc = (s) => escapeHtml(String(s == null ? "" : s));
   const stopPick = () => { picking = false; picked = new Set(); };
   const pickBar = (total) => `<div class="cl-pickbar">
@@ -4375,6 +4380,8 @@ var CardLib = (function(){
     const c = replyCfg();
     // step 默认 1（整数）；写信的概率那两格传 0.5，可以填小数（她要 0.5%/小时，整数只能 1%）
     const num = (k, min, max, step = 1) => `<input type="number" inputmode="${step < 1 ? "decimal" : "numeric"}" data-k="${k}" data-step="${step}" min="${min}" max="${max}" step="${step}" value="${c[k]}">`;
+    // 「xx 设置」的折叠头：收起时整块只剩名字 + 「展开」，跟 Setting 字体那边一样
+    const secOpenTag = (id, name) => `<details class="cl-fold cl-fold-sec" data-fold="sec:${id}"${secOpen.has(id) ? " open" : ""}><summary><span class="cl-fold-title">${name}</span><span class="cl-fold-toggle">展开</span></summary>`;
     const cats = EwCards.cats();
     const total = cats.reduce((n, x) => n + EwCards.count(x.id), 0);
     const list = cats.length ? cats.map(cat => `<div class="cv-row cl-cat" role="button" tabindex="0" data-cat="${esc(cat.id)}">
@@ -4406,7 +4413,7 @@ var CardLib = (function(){
         <div class="cl-new-uses"><small>给哪些功能用（可以多选，以后也能改）</small><span class="cl-chips">${Object.entries(EwCards.USES).map(([k, v]) => `<button type="button" data-use="${k}" class="cl-on${newUses.has(k) ? " on" : ""}">${v}</button>`).join("")}</span></div>
         <button type="button" class="cl-btn" id="clNewBtn">加分类</button>
       </div>
-      <div class="cl-sec">回复设置</div>
+      ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
         <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
         <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 10)} ~ ${num("maxN", 1, 10)}</span></div>
@@ -4419,7 +4426,8 @@ var CardLib = (function(){
         <div class="r"><span>TA 主动找你</span><button type="button" class="cl-on${c.proactive ? " on" : ""}" id="clPro">${c.proactive ? "开" : "关"}</button></div>
         <div class="r"><span>隔多久找一次（分钟）</span><span class="nums">${num("proMinMin", 5, 10000)} ~ ${num("proMaxMin", 5, 10000)}</span></div>
       </div>
-      <div class="cl-sec">回信设置</div>
+      </details>
+      ${secOpenTag("letter", "回信设置")}
       <div class="glass cl-set">
         <div class="r"><span>回信要等（小时）</span><span class="nums">${num("letterMinH", 0, 168)} ~ ${num("letterMaxH", 0, 168)}</span></div>
         <div class="r"><span>一封回信几段</span><span class="nums">${num("letterMinN", 1, 20)} ~ ${num("letterMaxN", 1, 20)}</span></div>
@@ -4428,7 +4436,8 @@ var CardLib = (function(){
         <div class="r"><span>在那之前每小时的概率（%）</span><span class="nums">${num("letterBasePct", 0, 100, 0.5)}</span></div>
         <div class="r"><span>之后每小时加几（%）</span><span class="nums">${num("letterStepPct", 0, 100, 0.5)}</span></div>
       </div>
-      <div class="cl-sec">朋友圈设置</div>
+      </details>
+      ${secOpenTag("moment", "朋友圈设置")}
       <div class="glass cl-set">
         <div class="r"><span>TA 一天发几条</span><span class="nums">${num("momDayMin", 0, 20)} ~ ${num("momDayMax", 0, 20)}</span></div>
         <div class="r"><span>一条用几张字卡</span><span class="nums">${num("momCardMin", 1, 10)} ~ ${num("momCardMax", 1, 10)}</span></div>
@@ -4437,24 +4446,29 @@ var CardLib = (function(){
         <div class="r"><span>你评论了，TA 回你（%）</span><span class="nums">${num("momReplyPct", 0, 100)}</span></div>
         <div class="r"><span>TA 过多久来（分钟）</span><span class="nums">${num("momReactMinMin", 0, 1440)} ~ ${num("momReactMaxMin", 0, 1440)}</span></div>
       </div>
-      <div class="cl-sec">一起听设置</div>
+      </details>
+      ${secOpenTag("music", "一起听设置")}
       <div class="glass cl-set">
         <div class="r"><span>一首放完，TA 来选下一首（%）</span><span class="nums">${num("musTaPickPct", 0, 100)}</span></div>
       </div>
-      <div class="cl-sec">通话设置</div>
+      </details>
+      ${secOpenTag("call", "通话设置")}
       <div class="glass cl-set">
         <div class="r"><span>你打过去，TA 不接（%）</span><span class="nums">${num("callMissPct", 0, 100)}</span></div>
         <div class="r"><span>TA 打过来（%）<br><small>每 15~60 分钟掷一次</small></span><span class="nums">${num("callPct", 0, 100)}</span></div>
       </div>
-      <div class="cl-sec">戳一戳设置</div>
+      </details>
+      ${secOpenTag("poke", "戳一戳设置")}
       <div class="glass cl-set">
         <div class="r"><span>你戳 TA，TA 回你（%）</span><span class="nums">${num("pokeBackPct", 0, 100)}</span></div>
       </div>
-      <div class="cl-sec">通知</div>
+      </details>
+      ${secOpenTag("notify", "通知")}
       <div class="glass cl-set">
         <div class="r"><span>切到别的 App 时，TA 来消息弹通知</span><button type="button" class="cl-on${EwNotify.on() ? " on" : ""}" id="clNotify">${EwNotify.on() ? "开" : "关"}</button></div>
         <div class="r"><span>后台保活<br><small>放一段听不见的声音，手机就不会把网页停掉</small></span><button type="button" class="cl-on${EwKeepAlive.on() ? " on" : ""}" id="clKeep">${EwKeepAlive.on() ? "开" : "关"}</button></div>
       </div>
+      </details>
       <div class="cl-foot">
         <button type="button" class="cl-btn" id="clExport">导出字卡</button>
         <button type="button" class="cl-btn" id="clImport">导入字卡</button>
@@ -4485,7 +4499,14 @@ var CardLib = (function(){
   function paint(){ if (catId) paintCat(catId); else paintHome(); }
   body.addEventListener("toggle", (e) => {   // 记住哪些功能是点开的（toggle 不冒泡，用捕获）
     const d = e.target; if (!d.dataset) return;
-    if (d.dataset.fold === "cats"){   // 分类列表收起/展开：记在本机，重画（.cl 里每次改动都会重画）也不丢
+    const fold = d.dataset.fold || "";
+    if (fold.indexOf("sec:") === 0){   // 「xx 设置」收起/展开：记在本机，重画也不丢
+      const id = fold.slice(4);
+      d.open ? secOpen.add(id) : secOpen.delete(id);
+      try{ localStorage.setItem("companion_cards_secs", JSON.stringify([...secOpen])); }catch(_){}
+      return;
+    }
+    if (fold === "cats"){   // 分类列表收起/展开：记在本机，重画（.cl 里每次改动都会重画）也不丢
       catsOpen = d.open;
       try{ localStorage.setItem("companion_cards_fold", catsOpen ? "0" : "1"); }catch(_){}
       return;
