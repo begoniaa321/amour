@@ -3023,9 +3023,17 @@
     font-size: 11.5px; -webkit-tap-highlight-color: transparent;
   }
   .preset-pic{
+    position: relative;
     width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; background-size: cover; background-position: center;
     border: 1.5px dashed var(--card-line, rgba(120,130,140,.35)); display: grid; place-items: center;
     font-size: 20px; color: var(--text-faint); box-sizing: border-box;
+  }
+  /* 12-10：格子里的「1」「2」小角标 —— 这一格存的主页1 还是主页2 */
+  .preset-badge{
+    position: absolute; top: 5px; left: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+    border-radius: 8px; background: rgba(255,255,255,.94); color: var(--text-soft);
+    font-size: 10.5px; font-style: normal; line-height: 16px; text-align: center;
+    box-shadow: 0 2px 6px rgba(30,40,50,.12);
   }
   .preset-slot.filled .preset-pic{ border-style: solid; }
   .preset-slot.picked .preset-pic{ border: 2px solid var(--accent); }
@@ -5776,6 +5784,33 @@ function presetSnapshot(){
   d._v = 2;          // 2 = 带聊天列表壁纸/卡片图；之前存的格子没有这两项，换上时保留现在的
   return d;
 }
+/* 12-10 她要「一键切回某个版本的主页」：主题格子里也存一份主页（哪套 + 主页1那句话 + 主页2的文字和 5 张图） */
+function presetHomeSnapshot(){
+  try{
+    const imgs = {};
+    H2_IMG_KEYS.forEach(k => { const v = localStorage.getItem("companion_h2_" + k); if (v) imgs[k] = v; });
+    return {
+      layout: localStorage.getItem(H2_LAYOUT_KEY) || "1",
+      line: localStorage.getItem(HOME_LINE_KEY) || "",
+      h2: localStorage.getItem(H2_KEY) || "{}",
+      imgs,
+    };
+  }catch(_){ return null; }
+}
+function presetApplyHome(h){
+  if (!h) return;
+  try{
+    localStorage.setItem(H2_LAYOUT_KEY, h.layout === "2" ? "2" : "1");
+    localStorage.setItem(HOME_LINE_KEY, h.line || "");
+    localStorage.setItem(H2_KEY, h.h2 || "{}");
+    H2_IMG_KEYS.forEach((k) => {
+      const v = h.imgs && h.imgs[k];
+      if (v) localStorage.setItem("companion_h2_" + k, v); else localStorage.removeItem("companion_h2_" + k);
+    });
+  }catch(_){ showToast("主页内容太大，没全存下"); }
+  applyHomeLayout(h.layout === "2" ? "2" : "1");
+  paintQuote(); paintH2();
+}
 function presetThumb(){
   // 格子上的小图：聊天壁纸缩成 96×128（没换壁纸就直接用主题自带那张）
   const url = loadWall("chat");
@@ -5827,7 +5862,7 @@ async function renderPresets(){
   catch(_){ row.innerHTML = '<div class="push-hint" style="grid-column:1/-1">这台手机现在存不了主题（可能是无痕模式）</div>'; return; }
   if (presetPicked >= 0 && !presetSlots[presetPicked]) presetPicked = -1;
   row.innerHTML = presetSlots.map((p, i) => p
-    ? `<button type="button" class="preset-slot filled${i === presetPicked ? " picked" : ""}" data-slot="${i}"><span class="preset-pic"></span><span class="preset-name">${escapeHtml(p.name || "主题" + (i + 1))}</span></button>`
+    ? `<button type="button" class="preset-slot filled${i === presetPicked ? " picked" : ""}" data-slot="${i}"><span class="preset-pic">${p.home ? `<i class="preset-badge">${p.home.layout === "2" ? "2" : "1"}</i>` : ""}</span><span class="preset-name">${escapeHtml(p.name || "主题" + (i + 1))}</span></button>`
     : `<button type="button" class="preset-slot" data-slot="${i}"><span class="preset-pic">＋</span><span class="preset-name">空</span></button>`).join("");
   presetSlots.forEach((p, i) => {
     const pic = p && p.thumb && row.querySelector(`[data-slot="${i}"] .preset-pic`);
@@ -5837,7 +5872,7 @@ async function renderPresets(){
 }
 async function presetSave(i, name){
   try{
-    await presetPut(i, { name, at: Date.now(), thumb: await presetThumb(), data: presetSnapshot() });
+    await presetPut(i, { name, at: Date.now(), thumb: await presetThumb(), data: presetSnapshot(), home: presetHomeSnapshot() });
     showToast(`存好啦：${name}`);
   }catch(_){ showToast("没存上，手机空间可能不够了"); }
   renderPresets();
@@ -5864,12 +5899,19 @@ async function presetSave(i, name){
     if (i < 0 || !p) return;
     const act = b.dataset.presetAct;
     if (act === "use"){
+      // 12-10：这一格存了主页的话，先问她要不要连主页一起换回来
+      let useHome = false;
+      if (p.home){
+        const which = p.home.layout === "2" ? "主页2" : "主页1";
+        useHome = confirm(`「${p.name}」里还存了主页（${which} + 你填的字和图）。\n\n连主页一起换回来吗？\n\n确定 = 一起换\n取消 = 只换壁纸和配色`);
+      }
       // 现在的样子哪个格子都没存过 → 提醒一下，免得换掉就找不回来
       const now = presetSnapshot();
       const same = (a) => a && PRESET_KEYS.every(k => (a[k] == null ? null : a[k]) === (now[k] == null ? null : now[k]));
       const saved = presetSlots.some(s => s && same(s.data));
       if (!saved && !confirm(`换上「${p.name}」？\n现在的样子没存进格子，换了就找不回来了`)) return;
       const ok = presetApply(p.data || {});
+      if (useHome) presetApplyHome(p.home);
       showToast(ok ? `换上「${p.name}」啦` : "壁纸太大没放下，其他的都换好了");
     }else if (act === "save"){
       if (!confirm(`用现在的样子覆盖「${p.name}」？`)) return;
