@@ -3251,6 +3251,32 @@
     font-size: 11.5px; color: var(--text-faint); }
   .h2-meta svg{ width: 15px; height: 15px; }
   .h2-meta span:first-of-type{ margin-right: 18px; }
+  /* 空着的文字槽：写成「自定义」的灰字（不靠 :empty::before，电台名/歌词那两处会漏） */
+  .h2-page .is-ph{ color: var(--text-faint); font-weight: 400; }
+  /* 主页1 那句话空着时的提示 */
+  [contenteditable][data-ph]:empty::before{ content: attr(data-ph); color: var(--text-faint); }
+
+  /* ── 主页2 的「编辑」弹层（12-10 照她发的图）：标题+×、大输入框、保存 ── */
+  .h2-sheet{ position:fixed; inset:0; z-index:420; display:flex; flex-direction:column; justify-content:flex-end; }
+  .h2-sheet.hidden{ display:none; }
+  .h2-sheet-scrim{ position:absolute; inset:0; background: rgba(10,12,16,.16);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); }
+  .h2-sheet-panel{ position:relative; background: var(--bg); border-radius: 26px 26px 0 0;
+    padding: 8px 18px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -14px 44px rgba(20,30,40,.14); animation: h2sheetIn .26s ease; }
+  @keyframes h2sheetIn{ from{ transform: translateY(34px); opacity:.5 } to{ transform:none; opacity:1 } }
+  .h2-sheet-grab{ width:46px; height:4px; border-radius:2px; background: rgba(120,130,140,.26); margin: 4px auto 16px; }
+  .h2-sheet-head{ display:flex; align-items:center; justify-content:space-between; }
+  .h2-sheet-head b{ font-size:16.5px; font-weight:600; color: var(--text); }
+  .h2-sheet-x{ width:34px; height:34px; border-radius:50%; border:0; background: rgba(120,130,140,.12);
+    color: var(--text-soft); font-size:19px; line-height:1; }
+  .h2-sheet-line{ height:1px; background: var(--hairline); margin: 12px 0 14px; }
+  #h2SheetInput{ width:100%; min-height: 118px; padding: 14px; border-radius: 14px; border:0;
+    background: rgba(120,130,140,.10); color: var(--text); font: inherit; font-size:16px; line-height:1.6;
+    resize:none; outline:none; box-sizing:border-box; }
+  .h2-sheet-save{ margin-top: 12px; width:100%; height:46px; border-radius:14px; border:0;
+    background: rgba(120,130,140,.16); color: var(--text); font: inherit; font-size:16px; }
+  .h2-sheet-save:active{ filter: brightness(.96); }
 
 
   .tuning{ outline: 2px dashed rgba(76,99,120,.45); outline-offset: 3px; }
@@ -3827,37 +3853,37 @@
       <div class="h2-cover" id="h2Cover" data-h2img="cover" role="button" tabindex="0" aria-label="封面图"></div>
       <div class="h2-av" id="h2Av" data-h2img="avatar" role="button" tabindex="0" aria-label="头像"></div>
 
-      <div class="h2-name" contenteditable="true" spellcheck="false" data-h2="name" data-ph="自定义"></div>
-      <div class="h2-line" contenteditable="true" spellcheck="false" data-h2="line" data-ph="自定义"></div>
+      <div class="h2-name" spellcheck="false" data-h2="name" data-ph="自定义"></div>
+      <div class="h2-line" spellcheck="false" data-h2="line" data-ph="自定义"></div>
 
       <div class="h2-stats">
         <div class="h2-stat">
-          <b contenteditable="true" spellcheck="false" data-h2="s1" data-ph="自定义"></b>
-          <i contenteditable="true" spellcheck="false" data-h2="s1l" data-ph="自定义"></i>
+          <b spellcheck="false" data-h2="s1" data-ph="自定义"></b>
+          <i spellcheck="false" data-h2="s1l" data-ph="自定义"></i>
         </div>
         <div class="h2-stat">
-          <b contenteditable="true" spellcheck="false" data-h2="s2" data-ph="自定义"></b>
-          <i contenteditable="true" spellcheck="false" data-h2="s2l" data-ph="自定义"></i>
+          <b spellcheck="false" data-h2="s2" data-ph="自定义"></b>
+          <i spellcheck="false" data-h2="s2l" data-ph="自定义"></i>
         </div>
         <div class="h2-stat">
-          <b contenteditable="true" spellcheck="false" data-h2="s3" data-ph="自定义"></b>
-          <i contenteditable="true" spellcheck="false" data-h2="s3l" data-ph="自定义"></i>
+          <b spellcheck="false" data-h2="s3" data-ph="自定义"></b>
+          <i spellcheck="false" data-h2="s3l" data-ph="自定义"></i>
         </div>
       </div>
 
       <div class="h2-pill">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-        <span contenteditable="true" spellcheck="false" data-h2="pill" data-ph="自定义"></span>
+        <span spellcheck="false" data-h2="pill" data-ph="自定义"></span>
       </div>
 
       <div class="h2-chat">
         <div class="h2-photo" id="h2Photo" data-h2img="photo" role="button" tabindex="0" aria-label="照片"></div>
         <div class="h2-row">
           <span class="h2-av-sm" id="h2AvA" data-h2img="ava" role="button" tabindex="0" aria-label="左边头像"></span>
-          <span class="h2-bub" contenteditable="true" spellcheck="false" data-h2="b1" data-ph="自定义"></span>
+          <span class="h2-bub" spellcheck="false" data-h2="b1" data-ph="自定义"></span>
         </div>
         <div class="h2-row rt">
-          <span class="h2-bub" contenteditable="true" spellcheck="false" data-h2="b2" data-ph="自定义"></span>
+          <span class="h2-bub" spellcheck="false" data-h2="b2" data-ph="自定义"></span>
           <span class="h2-av-sm" id="h2AvB" data-h2img="avb" role="button" tabindex="0" aria-label="右边头像"></span>
         </div>
       </div>
@@ -3865,20 +3891,20 @@
       <div class="h2-radio">
         <div class="h2-radio-row">
           <span class="h2-wave">)))</span>
-          <div class="h2-radio-name" contenteditable="true" spellcheck="false" data-h2="radio" data-ph="自定义"></div>
+          <div class="h2-radio-name" spellcheck="false" data-h2="radio" data-ph="自定义"></div>
           <span class="h2-wave">(((</span>
         </div>
-        <div class="h2-time" contenteditable="true" spellcheck="false" data-h2="time" data-ph="00:00"></div>
+        <div class="h2-time" spellcheck="false" data-h2="time" data-ph="00:00"></div>
         <div class="h2-lyric">
           <span class="h2-q">“</span>
-          <span contenteditable="true" spellcheck="false" data-h2="lyric" data-ph="自定义"></span>
+          <span spellcheck="false" data-h2="lyric" data-ph="自定义"></span>
           <span class="h2-q">”</span>
         </div>
         <div class="h2-meta">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/></svg>
-          <span contenteditable="true" spellcheck="false" data-h2="likes" data-ph="自定义"></span>
+          <span spellcheck="false" data-h2="likes" data-ph="自定义"></span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H10l-4.5 3v-4.4A7.5 7.5 0 0 1 5.5 11.5 7.5 7.5 0 0 1 13 4h.5a7.5 7.5 0 0 1 7.5 7.5z"/></svg>
-          <span contenteditable="true" spellcheck="false" data-h2="comments" data-ph="自定义"></span>
+          <span spellcheck="false" data-h2="comments" data-ph="自定义"></span>
         </div>
       </div>
     </div>
@@ -3891,6 +3917,17 @@
   <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H9l-4.5 3v-4.4A7.5 7.5 0 0 1 4.5 11.5 7.5 7.5 0 0 1 12 4h.5a7.5 7.5 0 0 1 7.5 7.5z"/></svg><span>聊天</span></button>
   <button type="button" data-tab="setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>设置</span></button>
 </nav>
+<!-- ── 主页2 的「编辑」弹层：点「自定义」弹出来写字，点保存（不在 menu-panel 里，不然定位会被它带着走） ── -->
+<div class="h2-sheet hidden" id="h2Sheet" role="dialog" aria-modal="true" aria-label="编辑">
+  <div class="h2-sheet-scrim" id="h2SheetScrim"></div>
+  <div class="h2-sheet-panel">
+    <div class="h2-sheet-grab"></div>
+    <div class="h2-sheet-head"><b>编辑</b><button type="button" class="h2-sheet-x" id="h2SheetX" aria-label="关闭">×</button></div>
+    <div class="h2-sheet-line"></div>
+    <textarea id="h2SheetInput" rows="5" spellcheck="false" autocomplete="off"></textarea>
+    <button type="button" class="h2-sheet-save" id="h2SheetSave">保存</button>
+  </div>
+</div>
 <!-- 长按卡片：有没有框 / 调透明度 / 大小 -->
 <div class="glass-tuner hidden" id="glassTuner" role="dialog" aria-label="调整">
   <div class="tune-row" id="tuneFrRow"><span class="lab">框</span><div class="segmented tune-frame" id="frameSeg" role="group" aria-label="有没有框"><button type="button" data-fr="1">有框</button><button type="button" data-fr="0">没框</button></div></div>
@@ -5484,7 +5521,12 @@ function h2SaveAll(o){ try{ localStorage.setItem(H2_KEY, JSON.stringify(o)); ret
 function h2ImgGet(k){ try{ return localStorage.getItem("companion_h2_" + k) || ""; }catch(_){ return ""; } }
 function paintH2(){
   const d = h2All();
-  document.querySelectorAll("#h2Page [data-h2]").forEach((el) => { el.textContent = d[el.dataset.h2] || ""; });
+  document.querySelectorAll("#h2Page [data-h2]").forEach((el) => {
+    const v = d[el.dataset.h2] || "";
+    // 空的就把「自定义」当字写进去（12-10：原来靠 :empty::before，电台名/歌词那两处没显示出来）
+    el.textContent = v || (el.dataset.ph || "自定义");
+    el.classList.toggle("is-ph", !v);
+  });
   H2_IMG_KEYS.forEach((k) => {
     const el = document.querySelector(`#h2Page [data-h2img="${k}"]`); if (!el) return;
     const url = h2ImgGet(k);
@@ -5513,24 +5555,40 @@ function compressImg(file, max){
 (function setupH2(){
   const page = document.getElementById("h2Page"); if (!page) return;
   const input = document.getElementById("h2ImgInput");
-  let pickKey = "";
-  let saveTimer = null;
-  const saveEl = (el) => { const d = h2All(); d[el.dataset.h2] = (el.textContent || "").trim(); h2SaveAll(d); };
-  // 文字：点一下直接打字；打着字就存（不依赖 blur，iOS 上点别处不一定触发）
-  page.addEventListener("input", (e) => {
-    const el = e.target.closest && e.target.closest("[data-h2]"); if (!el) return;
-    clearTimeout(saveTimer); saveTimer = setTimeout(() => saveEl(el), 350);
-  });
-  page.addEventListener("blur", (e) => {
-    const el = e.target.closest && e.target.closest("[data-h2]"); if (!el) return;
-    clearTimeout(saveTimer); saveEl(el);
-  }, true);
-  page.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); e.target.blur(); } });
-  // 图片槽：点一下就选图
+  const sheet = document.getElementById("h2Sheet");
+  const sheetInput = document.getElementById("h2SheetInput");
+  let pickKey = "", editEl = null;
+  // 文字：点一下弹「编辑」面板（照她发的图：标题+×、大输入框、保存）
+  function openSheet(el){
+    if (!sheet || !sheetInput) return;
+    editEl = el;
+    sheetInput.value = (h2All()[el.dataset.h2] || "");
+    sheet.classList.remove("hidden");
+    setTimeout(() => { try{ sheetInput.focus(); }catch(_){} }, 140);
+  }
+  function closeSheet(){
+    if (!sheet) return;
+    sheet.classList.add("hidden");
+    editEl = null;
+    try{ sheetInput.blur(); }catch(_){}
+  }
+  function saveSheet(){
+    if (!editEl) return closeSheet();
+    const d = h2All(); d[editEl.dataset.h2] = (sheetInput.value || "").trim();
+    h2SaveAll(d); closeSheet(); paintH2();
+  }
   page.addEventListener("click", (e) => {
-    const img = e.target.closest("[data-h2img]"); if (!img || !input) return;
-    pickKey = img.dataset.h2img; input.value = ""; input.click();
+    const img = e.target.closest("[data-h2img]");
+    if (img){ if (!input) return; pickKey = img.dataset.h2img; input.value = ""; input.click(); return; }
+    const el = e.target.closest("[data-h2]");
+    if (el) openSheet(el);
   });
+  if (sheet){
+    document.getElementById("h2SheetX").addEventListener("click", closeSheet);
+    document.getElementById("h2SheetScrim").addEventListener("click", closeSheet);
+    document.getElementById("h2SheetSave").addEventListener("click", saveSheet);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.classList.contains("hidden")) closeSheet(); });
+  }
   if (input) input.addEventListener("change", async () => {
     const f = input.files && input.files[0]; if (!f || !pickKey) return;
     const key = pickKey; pickKey = "";
