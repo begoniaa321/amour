@@ -3247,6 +3247,8 @@
   .h2-lyric{ margin-top: 10px; display:flex; align-items:flex-start; justify-content:center; gap: 5px;
     font-size: 13.5px; line-height: 1.7; color: var(--text-soft); }
   .h2-q{ flex:none; color: var(--text-faint); font-size: 15px; }
+  /* 12-10 她要的：歌词那处比别的「自定义」深一号（加黑） */
+  .h2-lyric > span[data-h2]{ color: var(--text); font-weight: 500; }
   .h2-meta{ margin-top: 10px; display:flex; align-items:center; justify-content:center; gap: 6px;
     font-size: 11.5px; color: var(--text-faint); }
   .h2-meta svg{ width: 15px; height: 15px; }
@@ -11701,6 +11703,10 @@ function startChat(initialMsgs, { connect = true, fromCache = false } = {}){
 
 async function init(){
   if (!secret){ showLogin(); return; }
+  // 12-10：先把壳子露出来。以前要等 IndexedDB 和历史都读完才显示，手机上会对着壁纸干等好几秒。
+  loginEl.classList.add("hidden");
+  if (!homeShownOnce){ homeShownOnce = true; openMenu(true); showTab("home"); }
+  appEl.classList.remove("hidden");
   await loadSessions();
   activeApiSession = currentConv;   // 上次在哪个聊天（小克 / DeepSeek）就回到哪个
   shownConv = currentConv;
