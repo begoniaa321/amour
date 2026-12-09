@@ -4362,7 +4362,8 @@ var CardLib = (function(){
   function paintHome(){
     catId = null; title.textContent = "字卡库";
     const c = replyCfg();
-    const num = (k, min, max) => `<input type="number" inputmode="numeric" data-k="${k}" min="${min}" max="${max}" value="${c[k]}">`;
+    // step 默认 1（整数）；写信的概率那两格传 0.5，可以填小数（她要 0.5%/小时，整数只能 1%）
+    const num = (k, min, max, step = 1) => `<input type="number" inputmode="${step < 1 ? "decimal" : "numeric"}" data-k="${k}" data-step="${step}" min="${min}" max="${max}" step="${step}" value="${c[k]}">`;
     const cats = EwCards.cats();
     const list = cats.length ? cats.map(cat => `<div class="cv-row cl-cat" role="button" tabindex="0" data-cat="${esc(cat.id)}">
           <span class="cv-av">${esc(cat.name.slice(0, 1))}</span>
@@ -4409,8 +4410,8 @@ var CardLib = (function(){
         <div class="r"><span>一封回信几段</span><span class="nums">${num("letterMinN", 1, 20)} ~ ${num("letterMaxN", 1, 20)}</span></div>
         <div class="r"><span>TA 主动写信 · 大保底（小时）<br><small>填 0 就不写</small></span><span class="nums">${num("letterEveryH", 0, 720)}</span></div>
         <div class="r"><span>从第几小时开始涨概率</span><span class="nums">${num("letterSoftH", 0, 720)}</span></div>
-        <div class="r"><span>在那之前每小时的概率（%）</span><span class="nums">${num("letterBasePct", 0, 100)}</span></div>
-        <div class="r"><span>之后每小时加几（%）</span><span class="nums">${num("letterStepPct", 0, 100)}</span></div>
+        <div class="r"><span>在那之前每小时的概率（%）</span><span class="nums">${num("letterBasePct", 0, 100, 0.5)}</span></div>
+        <div class="r"><span>之后每小时加几（%）</span><span class="nums">${num("letterStepPct", 0, 100, 0.5)}</span></div>
       </div>
       <div class="cl-sec">朋友圈设置</div>
       <div class="glass cl-set">
@@ -4582,8 +4583,9 @@ var CardLib = (function(){
   body.addEventListener("change", (e) => {
     const inp = e.target.closest("input[data-k]"); if (!inp) return;
     const c = replyCfg(), k = inp.dataset.k;
-    let v = Math.round(Number(inp.value));
-    if (!Number.isFinite(v)) v = REPLY_DEFAULT[k];
+    const step = Number(inp.dataset.step) || 1;   // 0.5 = 这一格可以填小数（写信概率），其余还是整数
+    const raw = Number(inp.value);
+    let v = Number.isFinite(raw) ? (step < 1 ? Math.round(raw * 10) / 10 : Math.round(raw)) : REPLY_DEFAULT[k];
     v = Math.max(Number(inp.min), Math.min(Number(inp.max), v));
     c[k] = v;
     // 最快不能比最慢还慢
@@ -7389,16 +7391,17 @@ const EwLetters = (() => {
     if ((Number(c.letterEveryH) || 0) <= 0 || !taOn()) return;
     let next = Number(localStorage.getItem(NEXT_KEY) || 0);
     if (!next) next = setNext(Number(localStorage.getItem(AUTO_KEY) || 0) || now(), c);   // 第一次 / 从旧的固定间隔升级上来
-    const due = [];
-    while (next <= now()){ due.push(next); next = rollNext(next, c); }
-    if (!due.length) return;
-    let made = 0;
-    for (const ts of due.slice(-3)){   // 错过太多次就只补最近 3 封
-      const body = makeBody(); if (!body) break;
-      list.push({ id: EwCards.uid(), from:"ta", ts, body, read:false, auto:1 }); made++;
-    }
-    try{ localStorage.setItem(AUTO_KEY, String(due[due.length - 1])); localStorage.setItem(NEXT_KEY, String(next)); }catch(_){}
-    if (made) save();
+    let last = 0, missed = 0;
+    while (next <= now()){ last = next; missed++; next = rollNext(next, c); }
+    if (!missed) return;
+    // 12-09 她嫌「一次补三封」太像机器人：错过多少封都只补最近的一封（保留它本来就该到的时间），
+    // 然后从「现在」重新抽下一封——所以补完这一封，下次还是隔一整个周期才来。
+    const body = makeBody();
+    if (body) list.push({ id: EwCards.uid(), from:"ta", ts:last, body, read:false, auto:1 });
+    const after = now();
+    try{ localStorage.setItem(AUTO_KEY, String(after)); }catch(_){}
+    setNext(after, c);
+    if (body) save();
   }
   ready.then(catchUpAuto);
   return {
