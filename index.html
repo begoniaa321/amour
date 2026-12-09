@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Elsewhere</title>
+<title>Ember</title>
 <!-- 一打开就决定：有密钥 → 不闪密钥登录页；设过 4 位密码 → 直接盖上密码锁（等后面的大脚本跑完再接管） -->
 <script>document.documentElement.classList.add("boot-authed");/* Elsewhere：纯本地，不登录 */</script>
 
@@ -20,9 +20,9 @@
 <meta name="theme-color" content="#F4F4F5">
 <!-- iOS launch mode is manifest-only; legacy Apple fullscreen meta breaks bottom viewport. -->
 
-<meta name="apple-mobile-web-app-title" content="Elsewhere"><!-- 10-21 从 LINK 复制出来改成字卡网站 Elsewhere（原项目叫 Tidal Echo，代码里的署名保留） -->
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<meta name="apple-mobile-web-app-title" content="Ember"><!-- 10-21 从 LINK 复制出来改成字卡网站 Elsewhere（原项目叫 Tidal Echo，代码里的署名保留） -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2">
 
 <script>
   /* Theme: two presets (light=Pearl / harbor). Persisted in localStorage companion_theme. Set data-theme early to avoid a first-paint flash. */
@@ -3569,7 +3569,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
             </button>
           </div>
-          <p class="profile-handle"><span>@elsewhere</span></p>
+          <p class="profile-handle"><span>@ember</span></p>
           <p class="profile-bio">是否某个时空，也有个我们。</p>
         </div>
       </div>
@@ -3694,7 +3694,7 @@
 
       <!-- 备份：把这台手机上的设置存成一个文件，删了图标重装后能导回来 -->
       <section class="settings-card">
-        <div class="settings-label">备份 <i class="info-i" title="Elsewhere 没有服务器，聊天记录、字卡、装扮全都只存在这台手机上，删掉桌面图标或者清浏览器数据就没了。记得常导出一份存好">i</i></div>
+        <div class="settings-label">备份 <i class="info-i" title="Ember 没有服务器，聊天记录、字卡、装扮全都只存在这台手机上，删掉桌面图标或者清浏览器数据就没了。记得常导出一份存好">i</i></div>
         <div class="backup-row">
           <button type="button" class="loop-btn primary" id="backupExport">导出备份</button>
           <button type="button" class="loop-btn" id="backupImport">导入备份</button>
@@ -4143,7 +4143,7 @@
 
 /* ── identity / branding — the ONE place to set names + app title ── */
 const CONFIG = {
-  APP_NAME:   "Elsewhere",   // app + menu title (and manifest, set there too)
+  APP_NAME:   "Ember",   // app + menu title (and manifest, set there too)
   AI_NAME:    "TA",           // 默认叫 TA，她在聊天里改备注
   HUMAN_NAME: "你",           // how you're referred to in narration (rarely shown)
   SINCE:      "2026/09/25",   // "together since" date YYYY/MM/DD for the menu counter ("" hides it)
@@ -4804,7 +4804,7 @@ var CardLib = (function(){
     const a = document.createElement("a");
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     a.href = URL.createObjectURL(blob);
-    a.download = `Elsewhere字卡-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
+    a.download = `Ember-字卡-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -5157,7 +5157,7 @@ const BACKUP_SKIP = /^companion_(secret|push|deleted_ids)|cache|history/i;   // 
     const moments = EwMoments.all();   // 朋友圈也是
     const stickers = await EwStickers.load();   // 她导入的表情包（缩小过，不大）
     const d = new Date(), pad = (n) => String(n).padStart(2, "0");
-    const name = `Elsewhere-备份-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+    const name = `Ember-备份-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
     const blob = new Blob([JSON.stringify({ app: "elsewhere", v: 1, at: d.toISOString(), data, presets, msgs, letters, moments, stickers })], { type: "application/json" });
     const f = new File([blob], name, { type: "application/json" });
     try{
@@ -5178,7 +5178,7 @@ const BACKUP_SKIP = /^companion_(secret|push|deleted_ids)|cache|history/i;   // 
     try{ obj = JSON.parse(await f.text()); }catch(_){ say("这个文件读不出来，是不是选错了"); return; }
     // LINK 导出的装扮备份（tidal-echo）也认：只拿装扮，没有聊天和字卡
     const fromLink = obj && obj.app === "tidal-echo";
-    if (!obj || !(obj.app === "elsewhere" || fromLink) || !obj.data || typeof obj.data !== "object"){ say("这不是 Elsewhere 的备份文件哦"); return; }
+    if (!obj || !(obj.app === "elsewhere" || fromLink) || !obj.data || typeof obj.data !== "object"){ say("这不是 Ember 的备份文件哦"); return; }
     if (!confirm(fromLink ? "这是 LINK 的装扮备份，导入后壁纸、字体、气泡这些会换成 LINK 的样子，确定吗？"
                           : "导入后，现在的聊天记录、信、字卡和装扮都会被备份里的替换掉，确定吗？")) return;
     let n = 0;
@@ -10544,7 +10544,7 @@ const EwNotify = (() => {
     if (!("Notification" in window)){ showToast("这个浏览器不支持通知，iPhone 要先「添加到主屏幕」再从图标打开", 3200); return false; }
     let p = Notification.permission;
     if (p === "default") p = await Notification.requestPermission();
-    if (p !== "granted"){ showToast("没拿到通知权限，要去手机设置里给 Elsewhere 打开", 3000); return false; }
+    if (p !== "granted"){ showToast("没拿到通知权限，要去手机设置里给 Ember 打开", 3000); return false; }
     try{ localStorage.setItem(KEY, "on"); }catch(_){}
     return true;
   }
