@@ -1705,79 +1705,13 @@
   #cardPanel .glass, #momPanel .glass, .ew-page .glass{ background:rgba(255,255,255,.62); color:var(--text); }
   #cardPanel .segmented button, #momPanel .segmented button, .ew-page .segmented button{ color:var(--text-soft); }
   #cardPanel .segmented button.active, .ew-page .segmented button.active{ color:var(--text); }
-  /* 第二页的小功能（10-22）：Stats / Tarot / Doodle 都是 ew-page */
+  /* 12-10：Stats / Tarot / Doodle / 收藏 都删了，这一组 ew-page 只剩信箱、朋友圈在用 */
   .ew-page{ z-index:270; }
   .ew-page .cv-body{ padding-bottom:calc(28px + env(safe-area-inset-bottom)); }
   .ew-tabs{ padding:12px 16px 6px; }
   .ew-pad{ padding:8px 16px 0; }
   .ew-sec{ padding-left:4px; padding-right:4px; }
   .ew-page .lb-stat{ background:rgba(255,255,255,.6); }
-  .ew-bars{ display:flex; align-items:flex-end; gap:4px; height:150px; padding:8px 2px 0; }
-  .ew-bar{ flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; position:relative; }
-  .ew-bar i{ display:block; width:100%; max-width:16px; min-height:2px; border-radius:5px 5px 2px 2px; background:var(--accent); opacity:.75; }
-  .ew-bar b{ order:-1; font-size:10px; font-weight:500; color:var(--text-faint); min-height:13px; }
-  .ew-bar span{ font-size:9.5px; color:var(--text-faint); white-space:nowrap; transform:scale(.9); }
-  .ew-who{ margin:6px 16px 0; }
-  .ew-cloud{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 12px; padding:22px 18px; margin:12px 16px; border-radius:20px; background:rgba(255,255,255,.6); line-height:1.25; }
-  .ew-cloud span{ color:var(--text); word-break:keep-all; }
-  .ew-cloud span:nth-child(3n+1){ color:#4a5a70; } .ew-cloud span:nth-child(3n+2){ color:#a0606e; } .ew-cloud span:nth-child(3n){ color:#5d7f6a; }
-  .ew-cloud-list{ margin:0 16px; }
-  .ew-cloud-list div{ display:flex; gap:12px; align-items:baseline; padding:9px 4px; border-bottom:1px solid var(--hairline); font-size:15px; }
-  .ew-cloud-list span{ width:20px; color:var(--text-faint); font-size:13px; }
-  .ew-cloud-list b{ flex:1; font-weight:500; }
-  .ew-cloud-list em{ font-style:normal; font-size:13px; color:var(--text-faint); }
-  .ew-fav{ margin:10px 16px 0; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.66); }
-  .ew-fav-top{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-faint); }
-  .ew-fav-top b{ font-weight:600; color:var(--text-soft); }
-  .ew-fav-top span{ flex:1; }
-  .ew-fav-top .x{ border:0; background:none; color:var(--text-faint); font-size:18px; line-height:1; padding:0 2px; }
-  .ew-fav-text{ margin-top:6px; font-size:15.5px; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
-  .ew-fav img{ display:block; margin-top:8px; max-width:140px; max-height:140px; border-radius:10px; }
-  /* 塔罗 */
-  .tr-q{ width:100%; resize:none; padding:10px 12px; border:1px solid var(--hairline); border-radius:12px; background:rgba(255,255,255,.6); color:var(--text); font:inherit; font-size:16px; }
-  .tr-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-  .tr-row{ display:flex; justify-content:center; gap:10px; margin-top:6px; }
-  .tr-card{ flex:0 1 200px; min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px; animation:trIn .5s cubic-bezier(.2,.8,.2,1) both; }
-  .tr-row.three .tr-card{ flex:1 1 0; }
-  @keyframes trIn{ from{ opacity:0; transform:translateY(14px) rotateY(70deg); } to{ opacity:1; transform:none; } }
-  .tr-pos{ font-style:normal; font-size:12.5px; letter-spacing:.2em; color:var(--text-faint); }
-  .tr-face{ width:100%; aspect-ratio:3/5; max-width:200px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:10px;
-    background:linear-gradient(160deg, #fbf7ef, #efe6d6); border:1px solid rgba(160,130,80,.35); box-shadow:inset 0 0 0 5px rgba(255,255,255,.55), 0 10px 24px -12px rgba(60,50,30,.45); color:#5b4a32; }
-  .tr-card.major .tr-face{ background:linear-gradient(160deg, #f4f1fb, #e3dcf2); border-color:rgba(110,90,160,.35); color:#4b3f6b; }
-  .tr-no{ font-family:var(--font-en), serif; font-size:15px; letter-spacing:.12em; opacity:.75; }
-  .tr-face b{ font-size:19px; font-weight:600; letter-spacing:.08em; text-align:center; }
-  .tr-row.three .tr-face b{ font-size:15px; }
-  .tr-card.rev .tr-face > *{ transform:rotate(180deg); }
-  .tr-mean{ font-size:14px; line-height:1.6; text-align:center; color:var(--text); }
-  .tr-mean span{ display:block; font-size:12px; color:var(--text-faint); margin-bottom:2px; }
-  .tr-row.three .tr-mean{ font-size:13px; }
-  .tr-say{ margin-top:16px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.66); font-size:15px; line-height:1.65; }
-  .tr-say b{ display:block; font-size:12.5px; font-weight:500; color:var(--text-faint); margin-bottom:2px; }
-  .tr-date{ margin:4px 4px 12px; font-size:14px; color:var(--text-soft); }
-  .tr-luck{ margin:0; }
-  .tr-stars{ color:#d4a24c; letter-spacing:2px; }
-  .tr-luck b{ font-weight:500; text-align:right; }
-  /* 涂鸦本 */
-  .dd-wrap{ display:flex; flex-direction:column; align-items:center; }
-  .dd-wrap .ew-sec{ align-self:stretch; }
-  .ew-page .cl-btn.dd-go{ background:var(--text); color:var(--bg); border-color:transparent; }
-  .dd-canvas{ display:block; border-radius:16px; background:#fff; box-shadow:0 8px 24px -14px rgba(30,40,55,.4); touch-action:none; }
-  .dd-tools{ width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px; margin-top:12px; }
-  .dd-colors{ display:flex; justify-content:space-between; gap:6px; }
-  .dd-colors button{ width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,0,0,.12); padding:0; }
-  .dd-colors button.on{ box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--text); }
-  .dd-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .dd-keys{ display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
-  .dd-keys button{ height:36px; border-radius:9px; border:1px solid var(--hairline); background:rgba(255,255,255,.6); color:var(--text); font:inherit; font-size:15px; font-weight:600; padding:0; }
-  .dd-keys button:active{ background:var(--text); color:var(--bg); }
-  .dd-size{ width:38px; height:36px; border-radius:10px; border:1px solid var(--hairline); background:rgba(255,255,255,.6); display:grid; place-items:center; padding:0; }
-  .dd-size i{ display:block; border-radius:50%; background:var(--text); }
-  .dd-size.on, .ew-page .cl-btn.on{ background:var(--text); border-color:transparent; color:var(--bg); }
-  .dd-size.on i{ background:var(--bg); }
-  .dd-book{ width:100%; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-  .dd-book .cl-empty{ grid-column:1 / -1; }
-  .dd-page{ position:relative; aspect-ratio:1/1.05; border-radius:12px; background:#fff center/cover no-repeat; box-shadow:0 4px 14px -8px rgba(30,40,55,.4); }
-  .dd-page button{ position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:14px; line-height:1; padding:0; }
   .cv-head{ display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 10px) 14px 10px; border-bottom:1px solid var(--hairline); }
   .cv-head .sp-back{ display:grid; }
   .cv-title{ flex:1; text-align:center; font-size:17px; color:var(--text); margin-right:34px; }
@@ -1794,14 +1728,6 @@
   .cv-prev{ margin-top:3px; font-size:13.5px; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   html[data-conv="ds"] #musicBtn, html[data-conv="ds"] #musicCard,
   html[data-conv="group"] #musicBtn, html[data-conv="group"] #callBtn, html[data-conv="group"] #musicCard{ display:none !important; }
-  .wd-body{ padding:6px 16px calc(24px + env(safe-area-inset-bottom)); }
-  .wd-sec{ margin:14px 0 22px; }
-  .wd-who{ font-size:15px; color:var(--text); margin-bottom:10px; }
-  .wd-who small{ margin-left:8px; font-size:12px; color:var(--text-faint); }
-  .wd-chips{ display:flex; flex-wrap:wrap; gap:8px 10px; align-items:baseline; }
-  .wd-chip{ color:var(--text-soft); line-height:1.3; }
-  .wd-chip.top{ color:var(--text); font-weight:600; }
-  .wd-chip small{ font-size:10.5px; color:var(--text-faint); margin-left:2px; font-weight:400; }
   /* 10-11 她要的：token 小字放气泡外面下方；群聊「气泡式」的名字放气泡外面上方（照 QQ 群，字号别那么小） */
   .row.has-under{ flex-direction:column; gap:4px; }
   html:not([data-chatlayout="card"]) .row.ai.has-under{ align-items:flex-start; }
@@ -3179,12 +3105,6 @@
   .home-tile span{ font-size: 12px; color: var(--text-faint); }
   .home-tile .dot{ position: absolute; top: 12px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: #d88c95; }
   .home-tile:active, .home-quote:active{ transform: scale(.985); }
-  .home-daily{ display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; border-radius: 22px; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
-  .home-daily:active{ transform: scale(.985); }
-  .hd-top{ display: flex; justify-content: space-between; align-items: baseline; }
-  .hd-top b{ font-size: 13px; font-weight: 500; letter-spacing: .14em; color: var(--text-soft); }
-  .hd-top em{ font-style: normal; font-family: var(--font-en), var(--font-cn); font-size: 13px; color: var(--text-faint); }
-  .hd-text{ font-size: 16.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
   .home-dots{
     position: absolute; z-index: 2; left: 0; right: 0; display: flex; justify-content: center; gap: 7px;
     bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom));
@@ -4027,7 +3947,6 @@
 <div class="chat-menu hidden" id="chatMenu" role="menu">
   <button type="button" data-cm="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>搜索聊天记录</button>
   <button type="button" data-cm="date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>按日期查找</button>
-  <button type="button" data-cm="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M9.5 18V5M15 18v-6M20.5 18V8"/></svg>高频词</button>
   <!-- 12-09：朋友圈、写信 从主页搬进这里（跟微信一样，聊天里点右上角什么都有） -->
   <button type="button" data-cm="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="3"/></svg>朋友圈</button>
   <button type="button" data-cm="letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>写信 · 收信</button>
@@ -5201,47 +5120,12 @@ const Search = (function(){
   });
   return { open, close };
 })();
-/* ════════ 高频词（10-10）：这个聊天里，我 / 小克 / DeepSeek 各自最常说的词 ════════ */
-var Words = (function(){
-  const panel = document.createElement("div");
-  panel.className = "search-panel hidden";
-  panel.setAttribute("role", "dialog");
-  panel.innerHTML = `<div class="sp-head">
-      <button type="button" class="sp-back" data-wx aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="sp-title">高频词</div><span style="width:34px"></span>
-    </div><div class="sp-body wd-body"></div>`;
-  document.body.appendChild(panel);
-  const body = panel.querySelector(".wd-body");
-  panel.querySelector("[data-wx]").addEventListener("click", () => panel.classList.add("hidden"));
-  async function open(){
-    panel.classList.remove("hidden");
-    panel.querySelector(".sp-title").textContent = `高频词 · ${convName()}`;
-    body.innerHTML = '<div class="sp-empty">正在数…</div>';
-    try{
-      const r = await fetch(`${API_BASE}/app/words?session_id=${encodeURIComponent(currentConv)}`, { headers: authHeaders() });
-      if (!r.ok) throw new Error(r.status);
-      const d = await r.json(), words = d.words || {}, counts = d.counts || {};
-      const who = [["her", meName()], ["xk", convName(LEGACY_SESSION_ID)], ["ds", convName(DS_CONV)]].filter(([k]) => (words[k] || []).length);
-      if (!who.length){ body.innerHTML = '<div class="sp-empty">还没聊几句，数不出来</div>'; return; }
-      body.innerHTML = who.map(([k, name]) => {
-        const list = words[k], top = list[0][1] || 1;
-        const chips = list.map(([w, n], i) => {
-          const size = 13 + Math.round(10 * Math.sqrt(n / top));   // 说得越多字越大
-          return `<span class="wd-chip${i < 3 ? " top" : ""}" style="font-size:${size}px">${escapeHtml(w)}<small>${n}</small></span>`;
-        }).join("");
-        return `<section class="wd-sec"><div class="wd-who">${escapeHtml(name)}<small>一共 ${counts[k] || 0} 句</small></div><div class="wd-chips">${chips}</div></section>`;
-      }).join("");
-    }catch(_){ body.innerHTML = '<div class="sp-empty">没数出来，等一下再试试</div>'; }
-  }
-  return { open };
-})();
 (function(){
   const m = $("#chatMenu");
   if (m) m.addEventListener("click", (e) => {
     const b = e.target.closest("[data-cm]"); if (!b) return;
     toggleChatMenu(false);
     if (b.dataset.cm === "setting") showTab("setting");
-    else if (b.dataset.cm === "words") Words.open();
     else if (b.dataset.cm === "moments") Moments.open();      // 12-09：朋友圈搬到这里
     else if (b.dataset.cm === "letter") openLetters();        // 12-09：写信搬到这里
     else if (b.dataset.cm === "cards") CardLib.open();        // 12-10：字卡库从主页搬到这里
@@ -7392,7 +7276,7 @@ const EwStore = (() => {
 
 const EwCards = (() => {
   const KEY = "ew_cards";
-  const USES = { reply:"聊天回复", proactive:"TA 主动找你", letter:"回信", moment:"朋友圈", music:"一起听", call:"通话", daily:"今日情话", poke:"戳一戳", tarot:"塔罗" };
+  const USES = { reply:"聊天回复", proactive:"TA 主动找你", letter:"回信", moment:"朋友圈", music:"一起听", call:"通话", poke:"戳一戳" };   // 12-10：今日情话 / 塔罗 的功能删了，这两个选项去掉（字卡数据还在，只是没功能用了）
   // v6（10-22）：通话里说的话 / 每天一句的今日情话 / 戳了 TA 以后 TA 回的话 / 抽完牌 TA 说的话
   const V6_CATS = [
     { id:"call",  name:"通话",     use:"call",  on:true },
@@ -7604,7 +7488,7 @@ const Mock = (() => {
       const atts = (m.meta && m.meta.attachments) || [];
       const prev = m.text || (atts.some(a => a.sticker) ? "[表情包]" : (atts.some(a => a.doodle) ? "[涂鸦]" : "[图片]"));
       try{ EwNotify.show(taName(), prev); }catch(_){}   // 切到别的 App 时弹系统通知（EwNotify 里会看开没开、页面是不是在后台）
-      // 网页开着但不在聊天页（Home、字卡库、塔罗这些）：顶上冒一句（照 Sean 那个站）
+      // 网页开着但不在聊天页（Home、字卡库、朋友圈这些）：顶上冒一句（照 Sean 那个站）
       try{ if (!document.hidden && (menuIsOpen || document.querySelector(".conv-panel.open"))) showToast(`${taName()}：${String(prev).replace(/\s+/g, " ").slice(0, 28)}`, 2600); }catch(_){}
     }
   }
