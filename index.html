@@ -4569,6 +4569,8 @@ var CardLib = (function(){
     const c = replyCfg();
     // step 默认 1（整数）；写信的概率那两格传 0.5，可以填小数（她要 0.5%/小时，整数只能 1%）
     const num = (k, min, max, step = 1) => `<input type="number" inputmode="${step < 1 ? "decimal" : "numeric"}" data-k="${k}" data-step="${step}" min="${min}" max="${max}" step="${step}" value="${c[k]}">`;
+    // 12-10：上一批实际回了几条（她遇到「设置 1~4 却回了 10 条」，把真实数字摆出来看得见）
+    const lastBatch = (() => { try{ const d = JSON.parse(localStorage.getItem("ew_last_batch") || "null"); return d && d.at ? `${d.i} / ${d.n}` : "–"; }catch(_){ return "–"; } })();
     // 「xx 设置」的折叠头：收起时整块只剩名字 + 「展开」，跟 Setting 字体那边一样
     const secOpenTag = (id, name) => `<details class="cl-fold cl-fold-sec" data-fold="sec:${id}"${secOpen.has(id) ? " open" : ""}><summary><span class="cl-fold-title">${name}</span><span class="cl-fold-toggle">展开</span></summary>`;
     const cats = EwCards.cats();
@@ -4605,7 +4607,8 @@ var CardLib = (function(){
       ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
         <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
-        <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 10)} ~ ${num("maxN", 1, 10)}</span></div>
+        <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 6)} ~ ${num("maxN", 1, 6)}</span></div>
+      <div class="r"><span>上批实际回了</span><span class="nums">${lastBatch}</span></div>
         <div class="r"><span>已读不回（%）</span><span class="nums">${num("ignorePct", 0, 100)}</span></div>
         <div class="r"><span>拼句的机会（%）</span><span class="nums">${num("composePct", 0, 100)}</span></div>
         <div class="r"><span>TA 发表情包（%）</span><span class="nums">${num("stickerPct", 0, 100)}</span></div>
@@ -4807,6 +4810,12 @@ var CardLib = (function(){
       if (!confirm(n ? `这个分类里的 ${n} 张字卡也会一起删掉，确定吗？` : "删掉这个分类？")) return;
       EwCards.removeCat(catId); paintHome(); return;
     }
+  });
+  // 12-10：iOS 上 number 输入框要点别处才触发 change，所以边打边存（停 600ms 就存一次）
+  body.addEventListener("input", (e) => {
+    const inp = e.target.closest("input[data-k]"); if (!inp) return;
+    clearTimeout(inp._saveT);
+    inp._saveT = setTimeout(() => { try{ inp.dispatchEvent(new Event("change", { bubbles: true })); }catch(_){} }, 600);
   });
   body.addEventListener("change", (e) => {
     const inp = e.target.closest("input[data-k]"); if (!inp) return;
@@ -7509,7 +7518,12 @@ const Mock = (() => {
   const ready = (async () => {
     try{
       const saved = await EwStore.get("msgs");
-      if (Array.isArray(saved)) messages = saved;
+      // 12-10：原来是整包替换，会把「加载期间刚收到 / 刚发的消息」冲掉；改成按 id 合并
+      if (Array.isArray(saved) && saved.length){
+        const have = new Set(saved.map(m => String(m.id)));
+        const extra = messages.filter(m => !have.has(String(m.id)));
+        messages = extra.length ? saved.concat(extra).sort((a, b) => (+a.id || 0) - (+b.id || 0)) : saved;
+      }
       nextId = messages.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1;
     }catch(_){}
     catchUpProactive();
@@ -7542,36 +7556,63 @@ const Mock = (() => {
   }
 
   // 你说完一阵没再说话 → TA 才开始回（像真人等你打完字）
+  // 12-10 她遇到「发 2 条回了 10 条」：加三条硬保险
+  //   ① 同一时间只允许一条回复链（正在回的时候不再排新的）
+  //   ② 一次几条 封顶 6，配置转成数字（防止存成字符串 / NaN）
+  //   ③ 10 秒内最多发 6 条，超了就停
+  let replying = false;
+  let sentStamps = [];
+  function replyCount(c){
+    const lo = Math.min(6, Math.max(1, Math.round(Number(c.minN) || 1)));
+    const hi = Math.min(6, Math.max(lo, Math.round(Number(c.maxN) || lo)));
+    return lo + Math.floor(Math.random() * (hi - lo + 1));
+  }
+  function tooFast(){
+    const now = Date.now();
+    sentStamps = sentStamps.filter(t => now - t < 10e3);
+    return sentStamps.length >= 6;
+  }
   function scheduleReply(){
     clearTimeout(replyTimer);
+    if (replying) return;                                          // 已经在回：这次不再排新的（不然会变两批）
     const c = replyCfg();
     replyTimer = setTimeout(() => {
-      if (!taOn()) return;                                       // 总开关关着
-      if (Math.random() * 100 < c.ignorePct) return;            // 已读不回
-      const n = Math.max(1, Math.round(rand(c.minN, c.maxN)));
+      if (!taOn()) return;                                        // 总开关关着
+      if (replying) return;
+      if (Math.random() * 100 < c.ignorePct) return;               // 已读不回
+      const n = replyCount(c);
       let i = 0;
+      const finish = () => {
+        replying = false;
+        emitEvent({ type:"typing", active:false });
+      };
       const one = () => {
+        if (tooFast()){ finish(); return; }
         // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站，默认 15%）
         const stk = Math.random() * 100 < c.stickerPct ? EwStickers.pick() : null;
         if (stk){
           emitEvent({ type:"typing", active:true });
           setTimeout(() => {
+            sentStamps.push(Date.now());
             emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
-            if (++i < n) setTimeout(one, rand(600, 1800)); else emitEvent({ type:"typing", active:false });
+            if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
           }, 900);
           return;
         }
         const text = EwCards.pickReply();
-        if (!text){ if (i === 0) emitEvent({ type:"typing", active:false }); return; }
+        if (!text){ finish(); return; }
         emitEvent({ type:"typing", active:true });
         setTimeout(() => {
+          sentStamps.push(Date.now());
           emit(push("ai", text));
-          if (++i < n) setTimeout(one, rand(600, 1800)); else emitEvent({ type:"typing", active:false });
+          try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, at: Date.now() })); }catch(_){}
+          if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
         }, Math.min(4000, 500 + text.length * 120));
       };
       if (!EwCards.pick("reply") && !EwCards.compose()){ showToast("字卡库还是空的，先去 Cards 加几张吧"); return; }
+      replying = true;
       one();
-    }, rand(Math.max(1, c.minSec), Math.max(c.minSec, c.maxSec)) * 1000);
+    }, rand(Math.max(1, c.minSec), Math.max(1, c.maxSec)) * 1000);
   }
 
   // TA 主动找你：页面开着时按间隔来；关着的时候错过的，下次打开补上（时间写成当时）
