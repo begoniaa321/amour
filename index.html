@@ -3232,7 +3232,8 @@
   [contenteditable][data-ph]:empty::before{ content: attr(data-ph); color: var(--text-faint); }
 
   /* ── 主页2 的「编辑」弹层（12-10 照她发的图）：标题+×、大输入框、保存 ── */
-  .h2-sheet{ position:fixed; inset:0; z-index:420; display:flex; flex-direction:column; justify-content:flex-end; }
+  .h2-sheet{ position:fixed; inset:0; z-index:420; display:flex; flex-direction:column; justify-content:flex-end;
+  padding-bottom: var(--kb, 0px); }   /* 12-10：键盘弹起来时整块让位，别把输入框挡住 */
   .h2-sheet.hidden{ display:none; }
   .h2-sheet-scrim{ position:absolute; inset:0; background: rgba(10,12,16,.16);
     -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); }
@@ -3253,7 +3254,10 @@
     background: rgba(120,130,140,.16); color: var(--text); font: inherit; font-size:16px; }
   .h2-sheet-save:active{ filter: brightness(.96); }
 
-  /* ── 问卷（12-10）：聊天里的一张卷子 + 填卷子的面板 ── */
+  /* 12-10 她说问卷输入框太低会被键盘挡住：面板改成居中显示，太高了自己滚 */
+#pollSheet{ justify-content: center; }
+#pollSheet .h2-sheet-panel{ margin: 0 14px; border-radius: 26px; padding-bottom: 16px; max-height: 84vh; overflow-y: auto; }
+/* ── 问卷（12-10）：聊天里的一张卷子 + 填卷子的面板 ── */
   .bubble.has-poll{ background: transparent; padding: 0; box-shadow: none; border: 0; max-width: 88%; }
   .poll{ width: 100%; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.92);
     border: 1px solid var(--hairline); box-shadow: 0 6px 18px rgba(30,40,50,.05); box-sizing: border-box; }
@@ -5772,6 +5776,19 @@ document.addEventListener("click", e => {
     else if (reset.dataset.wallReset === "card") applyCardWall(); else if (reset.dataset.wallReset === "home1" || reset.dataset.wallReset === "home2"){ applyHomeWalls(); }
     else applyGlobalWall();
     paintWallHint();
+/* 12-10：键盘弹起来多高，就写进 --kb，两个弹层（编辑 / 问卷）都会让位 */
+(function kbGuard(){
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const sync = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty("--kb", kb + "px");
+  };
+  vv.addEventListener("resize", sync);
+  vv.addEventListener("scroll", sync);
+  window.addEventListener("orientationchange", () => setTimeout(sync, 300));
+  sync();
+})();
     showToast("已恢复默认壁纸");
   }
 });
@@ -5880,6 +5897,19 @@ if (wallInput) wallInput.addEventListener("change", async () => {
     catch(_){ showToast("这张图太大了，存不下，换一张试试"); return; }
     if (wallPicking === "chat") applyWall(chatWallUrl()); else if (wallPicking === "list") applyListWall(); else if (wallPicking === "card") applyCardWall(); else if (wallPicking === "home1" || wallPicking === "home2") applyHomeWalls(); else applyGlobalWall();
     paintWallHint();
+/* 12-10：键盘弹起来多高，就写进 --kb，两个弹层（编辑 / 问卷）都会让位 */
+(function kbGuard(){
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const sync = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty("--kb", kb + "px");
+  };
+  vv.addEventListener("resize", sync);
+  vv.addEventListener("scroll", sync);
+  window.addEventListener("orientationchange", () => setTimeout(sync, 300));
+  sync();
+})();
     showToast({ chat: "聊天壁纸换好啦", list: "聊天列表壁纸换好啦", card: "主页卡片图换好啦", home1: "主页1 壁纸换好啦", home2: "主页2 壁纸换好啦" }[wallPicking] || "全局壁纸换好啦");
     if (wallPicking === "chat") apiNotice("wall");
   }catch(_){
@@ -6010,6 +6040,19 @@ function presetApply(d){
   document.documentElement.setAttribute("data-ink", d.companion_glass_ink === "light" ? "light" : "dark");
   syncInkSeg();
   applyGlobalWall(); applyListWall(); applyCardWall(); paintWallHint();
+/* 12-10：键盘弹起来多高，就写进 --kb，两个弹层（编辑 / 问卷）都会让位 */
+(function kbGuard(){
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const sync = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty("--kb", kb + "px");
+  };
+  vv.addEventListener("resize", sync);
+  vv.addEventListener("scroll", sync);
+  window.addEventListener("orientationchange", () => setTimeout(sync, 300));
+  sync();
+})();
   applyFonts(); renderFontGrids();
   applyBubble(); renderBubbleGrid();
   applyGlass();
