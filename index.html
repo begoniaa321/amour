@@ -1770,6 +1770,12 @@
   .set-num{ width: 68px; padding: 6px 8px; text-align:center; font: inherit; font-size: 14px;
     color: var(--text); background: rgba(255,255,255,.7); border: 1px solid var(--hairline); border-radius: 10px; }
   .set-unit{ font-size: 12px; color: var(--text-faint); }
+  /* 12-10：从字卡库搬过来的「xx 设置」在设置页里的样子 */
+  #settingsExtras{ display:flex; flex-direction:column; gap:12px; }
+  #settingsExtras .cl-fold-sec{ background: rgba(255,255,255,.62); border-radius: 22px; overflow: hidden; }
+  #settingsExtras .cl-fold-sec summary{ padding: 14px 16px 10px; }
+  #settingsExtras .cl-set{ margin: 0 10px 12px; background: transparent; box-shadow: none; }
+  #settingsExtras .cl-set .r{ font-size: 13.5px; }
   .loop-btn{
     border:1px solid var(--card-line); background: var(--seg-track); color: var(--text-soft);
     border-radius:10px; padding:7px 12px; font: inherit; font-size:12.5px; cursor:pointer; white-space:nowrap;
@@ -3719,19 +3725,8 @@
         </div>
       </section>
 
-      <!-- 通话（12-10）：TA 多久掷一次「要不要挂断」+ 概率 -->
-      <section class="settings-card">
-        <div class="settings-label">通话 <i class="info-i" title="假通话：没有麦克风也没有声音，只是文字。TA 会按你设的节奏掷骰子，掷中了就说一句再挂断">i</i></div>
-        <div class="wall-row">
-          <span class="wall-name">多久掷一次</span>
-          <input class="set-num" type="number" inputmode="numeric" min="5" max="180" step="5" value="20" data-call="callHangMin"> <span class="set-unit">分钟</span>
-        </div>
-        <div class="wall-row">
-          <span class="wall-name">挂断概率</span>
-          <input class="set-num" type="number" inputmode="numeric" min="0" max="100" step="5" value="35" data-call="callHangPct"> <span class="set-unit">%</span>
-        </div>
-        <div class="push-hint" id="hangHint">每 20 分钟掷一次，35% 会挂 → 平均一通电话约 57 分钟</div>
-      </section>
+      <!-- 12-10 她要的：字卡库里那些「xx 设置」全搬到这里（运行时会整块移进来） -->
+      <div id="settingsExtras"></div>
 
       <!-- 备份：把这台手机上的设置存成一个文件，删了图标重装后能导回来 -->
       <section class="settings-card">
@@ -4628,6 +4623,7 @@ var CardLib = (function(){
         <div class="cl-new-uses"><small>给哪些功能用（可以多选，以后也能改）</small><span class="cl-chips">${Object.entries(EwCards.USES).map(([k, v]) => `<button type="button" data-use="${k}" class="cl-on${newUses.has(k) ? " on" : ""}">${v}</button>`).join("")}</span></div>
         <button type="button" class="cl-btn" id="clNewBtn">加分类</button>
       </div>
+      <div id="clSettingsArea">
       ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
         <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
@@ -4671,6 +4667,8 @@ var CardLib = (function(){
       <div class="glass cl-set">
         <div class="r"><span>你打过去，TA 不接（%）</span><span class="nums">${num("callMissPct", 0, 100)}</span></div>
         <div class="r"><span>TA 打过来（%）<br><small>每 15~60 分钟掷一次</small></span><span class="nums">${num("callPct", 0, 100)}</span></div>
+        <div class="r"><span>聊多久掷一次「要不要挂」<br><small>分钟</small></span><span class="nums">${num("callHangMin", 5, 180)}</span></div>
+        <div class="r"><span>挂断概率（%）<br><small>0 = TA 永远不主动挂</small></span><span class="nums">${num("callHangPct", 0, 100)}</span></div>
       </div>
       </details>
       ${secOpenTag("poke", "戳一戳设置")}
@@ -4684,10 +4682,23 @@ var CardLib = (function(){
         <div class="r"><span>后台保活<br><small>放一段听不见的声音，手机就不会把网页停掉</small></span><button type="button" class="cl-on${EwKeepAlive.on() ? " on" : ""}" id="clKeep">${EwKeepAlive.on() ? "开" : "关"}</button></div>
       </div>
       </details>
+      </div>
       <div class="cl-foot">
         <button type="button" class="cl-btn" id="clExport">导出字卡</button>
         <button type="button" class="cl-btn" id="clImport">导入字卡</button>
       </div>`;
+    // 12-10 她说的：把「xx 设置」那一整块搬去设置页（备份上面），字卡库里就不显示了
+    try{ moveCardSettings(); }catch(_){}
+  }
+  // 12-10：把字卡库里「xx 设置」那一整块搬到设置页（#settingsExtras，在备份上面）
+  function moveCardSettings(){
+    const extra = document.getElementById("settingsExtras");
+    if (!extra) return;
+    const area = document.querySelector("#cardPanel #clSettingsArea");
+    if (!area) return;
+    const nodes = Array.from(area.childNodes);
+    if (!nodes.length) return;
+    extra.replaceChildren(...nodes);
   }
   function paintCat(id){
     const cat = EwCards.cats().find(c => c.id === id);
@@ -4712,7 +4723,7 @@ var CardLib = (function(){
       </div>`;
   }
   function paint(){ if (catId) paintCat(catId); else paintHome(); }
-  body.addEventListener("toggle", (e) => {   // 记住哪些功能是点开的（toggle 不冒泡，用捕获）
+  document.addEventListener("toggle", (e) => {   // 记住哪些功能是点开的（toggle 不冒泡，用捕获）
     const d = e.target; if (!d.dataset) return;
     const fold = d.dataset.fold || "";
     if (fold.indexOf("sec:") === 0){   // 「xx 设置」收起/展开：记在本机，重画也不丢
@@ -4730,7 +4741,7 @@ var CardLib = (function(){
     d.open ? openFuncs.add(d.dataset.func) : openFuncs.delete(d.dataset.func);
   }, true);
 
-  body.addEventListener("click", (e) => {
+  document.addEventListener("click", (e) => {
     const t = e.target;
     const pk = t.closest("[data-pk]");
     if (pk){
@@ -4840,12 +4851,12 @@ var CardLib = (function(){
     }
   });
   // 12-10：iOS 上 number 输入框要点别处才触发 change，所以边打边存（停 600ms 就存一次）
-  body.addEventListener("input", (e) => {
+  document.addEventListener("input", (e) => {
     const inp = e.target.closest("input[data-k]"); if (!inp) return;
     clearTimeout(inp._saveT);
     inp._saveT = setTimeout(() => { try{ inp.dispatchEvent(new Event("change", { bubbles: true })); }catch(_){} }, 600);
   });
-  body.addEventListener("change", (e) => {
+  document.addEventListener("change", (e) => {
     const inp = e.target.closest("input[data-k]"); if (!inp) return;
     const c = replyCfg(), k = inp.dataset.k;
     const step = Number(inp.dataset.step) || 1;   // 0.5 = 这一格可以填小数（写信概率），其余还是整数
@@ -4857,7 +4868,8 @@ var CardLib = (function(){
     [["minSec","maxSec"],["minN","maxN"],["proMinMin","proMaxMin"],["letterMinH","letterMaxH"],["letterMinN","letterMaxN"],["composeMinN","composeMaxN"],["momDayMin","momDayMax"],["momCardMin","momCardMax"],["momReactMinMin","momReactMaxMin"]].forEach(([a, b]) => { if (c[a] > c[b]){ if (k === a) c[b] = c[a]; else c[a] = c[b]; } });
     saveReplyCfg(c);
     if (["letterEveryH","letterSoftH","letterBasePct","letterStepPct"].includes(k)) EwLetters.resetAuto(c);   // 改了写信的概率就从现在重新抽，不会一下子补出好几封
-    paintHome();
+    // 12-10：设置页里的输入框不重画（重画会把它换掉，键盘跟着掉）；字卡库里的照旧
+    if (!inp.closest("#settingsExtras")) paintHome();
   });
 
   function exportCards(){
@@ -5749,38 +5761,6 @@ function paintWallHint(){
   if (loadWall("card")) parts.push("主页卡片用的是你的照片");
   wallHint.textContent = parts.length ? parts.join("，") + "（只存在这台手机上）" : "现在用的是主题自带的壁纸";
 }
-paintWallHint();
-/* 12-10：设置 → 通话 —— 多久掷一次「要不要挂断」+ 概率；顺便算平均通话时长 */
-setTimeout(function setupCallCfg(){   // 等整个脚本跑完（REPLY_DEFAULT 在后半段定义）
-  const inputs = Array.from(document.querySelectorAll("[data-call]"));
-  if (!inputs.length) return;
-  const hint = document.getElementById("hangHint");
-  function fill(){                       // 只在初始化时把值填进框（保存后不动别的框，免得把正在输的覆盖掉）
-    const c = replyCfg();
-    inputs.forEach(inp => {
-      const d = inp.dataset.call === "callHangMin" ? 20 : 35;
-      inp.value = (c[inp.dataset.call] ?? d);
-    });
-  }
-  function paintHint(){
-    const c = replyCfg();
-    if (!hint) return;
-    const m = Math.max(1, Number(c.callHangMin) || 20), p = Math.min(100, Math.max(0, Number(c.callHangPct) || 0));
-    hint.textContent = p > 0
-      ? `每 ${m} 分钟掷一次，${p}% 会挂 → 平均一通电话约 ${Math.round(m / (p / 100))} 分钟`
-      : `每 ${m} 分钟掷一次，0% 会挂 → TA 不会主动挂断`;
-  }
-  inputs.forEach(inp => inp.addEventListener("input", () => {
-    clearTimeout(inp._t);
-    inp._t = setTimeout(() => {
-      const c = replyCfg(), k = inp.dataset.call, v = Math.round(Number(inp.value));
-      if (!Number.isFinite(v)) return;
-      c[k] = Math.max(Number(inp.min), Math.min(Number(inp.max), v));
-      saveReplyCfg(c); paintHint();
-    }, 500);
-  }));
-  fill(); paintHint();
-}, 0);
 document.addEventListener("click", e => {
   const pick = e.target.closest("[data-wall-pick]");
   if (pick && wallInput){ wallPicking = pick.dataset.wallPick; wallInput.value = ""; wallInput.click(); return; }
@@ -6685,16 +6665,7 @@ async function presetSave(i, name){
     taHangTimer = setTimeout(() => {
       if (!open || !connected) return;
       if (Math.random() * 100 >= pct){ armTaHang(); return; }   // 这轮没掷中，N 分钟后再掷
-      // 掷中了：先说一句再挂，不突兀
-      const line = pickOne([
-        "我得去忙一下，晚点再打给你",
-        "等下，有人叫我",
-        "我先去洗个澡，一会儿回来",
-        "手机快没电了，先挂啦",
-        "困了，我去躺一会儿"
-      ]);
-      try{ Mock.say(line, { call: 1 }); }catch(_){}
-      setTimeout(() => { if (open && connected) closeCall({ by: "ta" }); }, 2600 + Math.random() * 2400);
+      closeCall({ by: "ta" });                                   // 12-10 她说直接挂，不用再说一句
     }, min * 60e3);
   }
   function taSay(){
