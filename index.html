@@ -2385,6 +2385,12 @@
     flex-shrink: 0;
   }
   .call-hangup:hover{ filter: brightness(1.05); }
+  /* 12-10：「说完了」按钮——她自己发完所有消息点一下，才开始抽字卡 */
+  .floatbtn.done{
+    display:none; width: auto; min-width: 0; padding: 0 11px; height: 34px; border-radius: 17px;
+    font-size: 13px; letter-spacing: .04em; background: var(--accent-soft, rgba(90,120,150,.12)); color: var(--text);
+  }
+  .floatbtn.done.show{ display: inline-flex; align-items:center; justify-content:center; }
   .call-hangup:active{ transform: scale(.92); }
   .call-hangup svg{ width: clamp(26px, 5.6vw, 31px); height: clamp(26px, 5.6vw, 31px); display: block; transform: rotate(135deg); }
 
@@ -4607,7 +4613,8 @@ var CardLib = (function(){
       ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
         <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
-        <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 6)} ~ ${num("maxN", 1, 6)}</span></div>
+        <div class="r"><span>手动触发（点了「说完了」才回）</span><button type="button" class="cl-on${c.manual ? " on" : ""}" id="clManual">${c.manual ? "开着" : "关着"}</button></div>
+      <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 6)} ~ ${num("maxN", 1, 6)}</span></div>
       <div class="r"><span>上批实际回了</span><span class="nums">${lastBatch}</span></div>
         <div class="r"><span>已读不回（%）</span><span class="nums">${num("ignorePct", 0, 100)}</span></div>
         <div class="r"><span>拼句的机会（%）</span><span class="nums">${num("composePct", 0, 100)}</span></div>
@@ -4773,6 +4780,9 @@ var CardLib = (function(){
       if (c.taOn){ try{ localStorage.setItem("ew_pro_last", String(Date.now())); }catch(_){} EwLetters.resetAuto(c); }
       else { EwLetters.dropPending(); EwMoments.dropPending(); EwMoments.catchUp(); }
       paintHome(); return;
+    }
+    if (t.closest("#clManual")){   // 12-10：手动触发开关（开着＝等她点「说完了」才抽字卡）
+      const c = replyCfg(); c.manual = !c.manual; saveReplyCfg(c); paintHome(); return;
     }
     if (t.closest("#clKeep")){ EwKeepAlive.toggle(); paintHome(); return; }
     if (t.closest("#clNotify")){
@@ -7472,6 +7482,7 @@ const REPLY_KEY = "ew_reply";
 const REPLY_DEFAULT = {
   minSec: 2, maxSec: 20,        // 你说完多久回（秒）
   minN: 1, maxN: 3,             // 一次回几条
+  manual: true,                  // 12-10 她要的：手动触发——她自己发完点「说完了」才抽字卡
   ignorePct: 5,                 // 已读不回（%）
   taOn: true,                   // 总开关（Cards 页最上面）
   proactive: true,              // TA 主动找你
@@ -7572,47 +7583,59 @@ const Mock = (() => {
     sentStamps = sentStamps.filter(t => now - t < 10e3);
     return sentStamps.length >= 6;
   }
+  function runReply(){
+    if (!taOn()) return false;                                    // 总开关关着
+    if (replying) return false;
+    const c = replyCfg();
+    if (Math.random() * 100 < c.ignorePct) return false;           // 已读不回
+    if (!EwCards.pick("reply") && !EwCards.compose()){ showToast("字卡库还是空的，先去 Cards 加几张吧"); return false; }
+    const n = replyCount(c);
+    let i = 0;
+    const finish = () => {
+      replying = false;
+      emitEvent({ type:"typing", active:false });
+    };
+    const one = () => {
+      if (tooFast()){ finish(); return; }
+      // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站，默认 15%）
+      const stk = Math.random() * 100 < c.stickerPct ? EwStickers.pick() : null;
+      if (stk){
+        emitEvent({ type:"typing", active:true });
+        setTimeout(() => {
+          sentStamps.push(Date.now());
+          emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
+          if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
+        }, 900);
+        return;
+      }
+      const text = EwCards.pickReply();
+      if (!text){ finish(); return; }
+      emitEvent({ type:"typing", active:true });
+      setTimeout(() => {
+        sentStamps.push(Date.now());
+        emit(push("ai", text));
+        try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, at: Date.now() })); }catch(_){}
+        if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
+      }, Math.min(4000, 500 + text.length * 120));
+    };
+    replying = true;
+    one();
+    return true;
+  }
   function scheduleReply(){
     clearTimeout(replyTimer);
     if (replying) return;                                          // 已经在回：这次不再排新的（不然会变两批）
     const c = replyCfg();
-    replyTimer = setTimeout(() => {
-      if (!taOn()) return;                                        // 总开关关着
-      if (replying) return;
-      if (Math.random() * 100 < c.ignorePct) return;               // 已读不回
-      const n = replyCount(c);
-      let i = 0;
-      const finish = () => {
-        replying = false;
-        emitEvent({ type:"typing", active:false });
-      };
-      const one = () => {
-        if (tooFast()){ finish(); return; }
-        // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站，默认 15%）
-        const stk = Math.random() * 100 < c.stickerPct ? EwStickers.pick() : null;
-        if (stk){
-          emitEvent({ type:"typing", active:true });
-          setTimeout(() => {
-            sentStamps.push(Date.now());
-            emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
-            if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
-          }, 900);
-          return;
-        }
-        const text = EwCards.pickReply();
-        if (!text){ finish(); return; }
-        emitEvent({ type:"typing", active:true });
-        setTimeout(() => {
-          sentStamps.push(Date.now());
-          emit(push("ai", text));
-          try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, at: Date.now() })); }catch(_){}
-          if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
-        }, Math.min(4000, 500 + text.length * 120));
-      };
-      if (!EwCards.pick("reply") && !EwCards.compose()){ showToast("字卡库还是空的，先去 Cards 加几张吧"); return; }
-      replying = true;
-      one();
-    }, rand(Math.max(1, c.minSec), Math.max(1, c.maxSec)) * 1000);
+    if (c.manual) return;                                          // 12-10 她要的：手动模式，等她点「说完了」才回
+    replyTimer = setTimeout(runReply, rand(Math.max(1, c.minSec), Math.max(1, c.maxSec)) * 1000);
+  }
+  // 12-10：她点「说完了」→ 立刻开始抽字卡（不再等 30~180 秒）
+  function kickReply(){
+    clearTimeout(replyTimer);
+    if (replying) return false;
+    if (!taOn()) return false;
+    replyTimer = setTimeout(runReply, 700 + Math.random() * 800);
+    return true;
   }
 
   // TA 主动找你：页面开着时按间隔来；关着的时候错过的，下次打开补上（时间写成当时）
@@ -7659,6 +7682,8 @@ const Mock = (() => {
 
   return {
     ready,
+    kick: () => kickReply(),                      // 12-10：「说完了」按钮 → 立刻抽字卡
+    busy: () => replying,
     all: () => messages,
     history: async ({ since = 0, beforeId = null, latest = false, limit = 200 } = {}) => {
       await ready;
@@ -8125,10 +8150,17 @@ let heldCount = 0;
 const doneBtn = $("#doneBtn");
 function paintDone(){
   if (!doneBtn) return;
-  doneBtn.classList.toggle("show", heldCount > 0);
+  // 12-10：这个药丸现在两种用途——
+  //   ① 本地引擎的「手动触发」：开着就显示，点一下才开始抽字卡
+  //   ② 原来 API 模式攒消息的 heldCount（她这里用不到，留着不影响）
+  let manual = true, busy = false;
+  try{ manual = replyCfg().manual !== false; }catch(_){}
+  try{ busy = !!Mock.busy(); }catch(_){}
+  doneBtn.classList.toggle("show", (heldCount > 0) || (manual && !busy));
   const n = doneBtn.querySelector(".n");
   if (n) n.textContent = heldCount > 1 ? `（${heldCount} 条）` : "";
 }
+function refreshDoneBtn(){ try{ paintDone(); }catch(_){} }
 function noteHeld(){ heldCount++; paintDone(); }
 async function loadHeld(){
   if (USE_MOCK || !secret) return;
@@ -8153,7 +8185,15 @@ async function flushHeld(){
     showToast("没交出去，再点一次试试");
   }
 }
-if (doneBtn) doneBtn.addEventListener("click", flushHeld);
+setTimeout(() => { try{ paintDone(); }catch(_){} }, 900);   // 12-10：启动时刷新一次「我说完啦」药丸
+if (doneBtn) doneBtn.addEventListener("click", () => {
+  if (heldCount > 0){ flushHeld(); return; }        // API 模式攒下的，先交出去
+  let ok = false;
+  try{ ok = Mock.kick(); }catch(_){}                 // 12-10：手动模式 → 立刻抽字卡
+  if (ok) showToast("好，等 TA 挑字卡…", 1500);
+  else showToast("TA 正在回呢，等会儿再点", 1600);
+  paintDone();
+});
 
 /* 设置页 #holdSeg — 开：说完点按钮再交给小克；关：每条马上发 */
 const holdSeg = $("#holdSeg");
@@ -8850,6 +8890,7 @@ async function terminalSend(){
   terminalInput.value = "";
   terminalInput.style.height = "auto";
   const payload = `${TERMINAL_WRAP}\ncommand: ${text}\n\nTreat this as a command typed into the pseudo terminal. If tool access is available, run it safely and reply with concise stdout/stderr/exit code.`;
+  try{ refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-terminal-" + (++optimisticSeq);
   const sid = effectiveApiSession();
@@ -9990,6 +10031,7 @@ function onMessage(m){
   if (m.type === "typing"){
     if ((m.session || LEGACY_SESSION_ID) !== currentConv) return;   // 别的聊天里在"输入中"，跟这里没关系
     if (m.active) showTyping(); else hideTyping();
+    try{ refreshDoneBtn(); }catch(_){}
     return;
   }
   if (m.type === "context_status"){
@@ -11105,6 +11147,7 @@ inputEl.addEventListener("blur", () => { composing = false; });
 inputEl.addEventListener("focus", () => setTimeout(scrollToBottom, 60));
 sendBtn.addEventListener("click", doSend);
 
+
 function triggerSendPress(){
   if (!sendBtn) return;
   sendBtn.classList.remove("send-go");
@@ -11123,6 +11166,7 @@ async function doSend(){
   sendBtn.classList.remove("hidden");
   micBtn.classList.add("hidden");
 
+  try{ refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const currentSid = effectiveApiSession();
@@ -11198,6 +11242,7 @@ async function sendOneFile(file){
   if (blob.size > ATT_MAX){ showToast("文件超过 10MB，发不了"); return; }
   const kind = image ? "image" : "file";
   const localUrl = image ? URL.createObjectURL(blob) : "";
+  try{ refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const att0 = { url: "", localUrl: localUrl, name: name, size: blob.size, mime: mime, kind: kind, width: imgW, height: imgH, uploading: true };
@@ -11553,6 +11598,7 @@ function insertEmoji(e){
 async function sendSticker(s){
   ensureAudio();   // Elsewhere 不登录（原来 LINK 这里没钥匙就不发，所以以前发不出去）
   const att = { url: s.url, name: s.file, mime: s.mime, kind: "image", sticker: s.name };
+  try{ refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const currentSid = effectiveApiSession();
