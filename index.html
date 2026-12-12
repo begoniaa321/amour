@@ -3277,7 +3277,10 @@
   .poll-add{ margin-top:10px; width:100%; height:38px; border-radius:12px; border:1px dashed var(--card-line, rgba(120,130,140,.3));
     background:transparent; color: var(--text-soft); font: inherit; font-size:13.5px; }
   .poll-wait{ display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13.5px; color: var(--text-soft); }
-  .poll-wait input{ width:74px; padding:8px; border-radius:10px; border:0; background: rgba(120,130,140,.10);
+  .poll-rand{ margin-left:6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--hairline);
+  background: transparent; color: var(--text-faint); font: inherit; font-size: 12.5px; }
+.poll-rand.on{ background: rgba(120,130,140,.16); color: var(--text); border-color: transparent; }
+.poll-wait input{ width:74px; padding:8px; border-radius:10px; border:0; background: rgba(120,130,140,.10);
     color: var(--text); font: inherit; font-size:15px; text-align:center; outline:none; }
 
 
@@ -3965,7 +3968,7 @@
       <textarea id="pollQ" rows="2" placeholder="题目：你想问 TA 的事"></textarea>
       <div id="pollOpts"></div>
       <button type="button" class="poll-add" id="pollAdd">＋ 再加一个答案（最多 6 个）</button>
-      <div class="poll-wait"><span>TA 在</span><input id="pollWait" type="number" min="1" max="600" value="10"><span>秒内回答（随机）</span></div>
+      <div class="poll-wait"><span>TA 在</span><input id="pollWait" type="number" min="1" max="600" value="10"><span>秒后回答</span><button type="button" class="poll-rand" id="pollRand" aria-pressed="false">随机</button></div>
     </div>
     <button type="button" class="h2-sheet-save" id="pollSend">发出去</button>
   </div>
@@ -5708,7 +5711,10 @@ function applyHomeLayout(v){
     row.querySelector("button").addEventListener("click", () => row.remove());
     optsBox.appendChild(row);
   }
-  function reset(){ qEl.value = ""; optsBox.innerHTML = ""; addOpt("是"); addOpt("否"); waitEl.value = 10; }
+  let randomOn = false;   // 12-11 她要的：默认「准时」——填 10 秒就 10 秒发，不随机
+  const randBtn = document.getElementById("pollRand");
+  function paintRand(){ if (randBtn){ randBtn.classList.toggle("on", randomOn); randBtn.textContent = randomOn ? "随机" : "准时"; randBtn.setAttribute("aria-pressed", randomOn ? "true" : "false"); } }
+  function reset(){ qEl.value = ""; optsBox.innerHTML = ""; addOpt("是"); addOpt("否"); waitEl.value = 10; paintRand(); }
   function open(){ reset(); sheet.classList.remove("hidden"); setTimeout(() => { try{ qEl.focus(); }catch(_){} }, 140); }
   function close(){ sheet.classList.add("hidden"); }
   function send(){
@@ -5716,13 +5722,15 @@ function applyHomeLayout(v){
     const opts = Array.from(optsBox.querySelectorAll("input")).map((i) => (i.value || "").trim()).filter(Boolean).slice(0, 6);
     if (!q){ showToast("先写个题目"); return; }
     if (opts.length < 2){ showToast("至少要两个答案"); return; }
-    const delay = Math.max(1, Math.min(600, Math.round(Number(waitEl.value) || 10)));
+    const base = Math.max(1, Math.min(600, Math.round(Number(waitEl.value) || 10)));
+    const delay = randomOn ? (1 + Math.floor(Math.random() * base)) : base;   // 随机 = 1~N 之间抽，准时 = 就是 N 秒
     close();
     if (menuIsOpen){ closeMenu(); openConv(LEGACY_SESSION_ID); }
     setTimeout(() => { try{ Mock.poll({ q, opts, delay }); }catch(_){ showToast("发不出去，再试一次"); } }, 360);
   }
   document.getElementById("pollX").addEventListener("click", close);
   document.getElementById("pollScrim").addEventListener("click", close);
+  if (randBtn) randBtn.addEventListener("click", () => { randomOn = !randomOn; paintRand(); });
   document.getElementById("pollAdd").addEventListener("click", () => addOpt(""));
   document.getElementById("pollSend").addEventListener("click", send);
   window.__openPoll = open;
@@ -7673,6 +7681,13 @@ const Mock = (() => {
   function runReply(){
     if (!taOn()) return false;                                    // 总开关关着
     if (replying) return false;
+    // 12-11 她说「回了一条，回了 30 多条还在回」——最后一道保险：
+    // 同一台设备 45 秒内只允许开一批（存在本机，开两个网页/两个实例也拦得住）
+    try{
+      const last = Number(localStorage.getItem("ew_reply_at") || 0);
+      if (Date.now() - last < 45000) return false;
+      localStorage.setItem("ew_reply_at", String(Date.now()));
+    }catch(_){}
     const c = replyCfg();
     if (Math.random() * 100 < c.ignorePct) return false;           // 已读不回
     if (!EwCards.pick("reply") && !EwCards.compose()){ showToast("字卡库还是空的，先去 Cards 加几张吧"); return false; }
@@ -8237,15 +8252,14 @@ const HOLD_KEY = "companion_hold";
 function holdMode(){ try{ return localStorage.getItem(HOLD_KEY) !== "off"; }catch(_){ return true; } }
 let heldCount = 0;
 const doneBtn = $("#doneBtn");
+let doneNeeded = false;   // 12-11 她说的：只有「打过字 / 发过消息」时才出现，点一下就消失
 function paintDone(){
   if (!doneBtn) return;
-  // 12-10：这个药丸现在两种用途——
-  //   ① 本地引擎的「手动触发」：开着就显示，点一下才开始抽字卡
-  //   ② 原来 API 模式攒消息的 heldCount（她这里用不到，留着不影响）
   let manual = true, busy = false;
   try{ manual = replyCfg().manual !== false; }catch(_){}
   try{ busy = !!Mock.busy(); }catch(_){}
-  doneBtn.classList.toggle("show", (heldCount > 0) || (manual && !busy));
+  const show = (heldCount > 0) || (manual && !busy && doneNeeded);
+  doneBtn.classList.toggle("show", show);
   const n = doneBtn.querySelector(".n");
   if (n) n.textContent = heldCount > 1 ? `（${heldCount} 条）` : "";
 }
@@ -8274,10 +8288,11 @@ async function flushHeld(){
     showToast("没交出去，再点一次试试");
   }
 }
-setTimeout(() => { try{ paintDone(); }catch(_){} }, 900);   // 12-10：启动时刷新一次「我说完啦」药丸
+setTimeout(() => { try{ paintDone(); }catch(_){} }, 900);   // 启动时刷新一次「我说完啦」药丸
 if (doneBtn) doneBtn.addEventListener("click", () => {
   if (heldCount > 0){ flushHeld(); return; }        // API 模式攒下的，先交出去
   try{ Mock.kick(); }catch(_){}                     // 交给 TA；不弹任何提示（她不要提示词）
+  doneNeeded = false;                               // 12-11：点完就消失
   paintDone();
 });
 
@@ -8976,7 +8991,7 @@ async function terminalSend(){
   terminalInput.value = "";
   terminalInput.style.height = "auto";
   const payload = `${TERMINAL_WRAP}\ncommand: ${text}\n\nTreat this as a command typed into the pseudo terminal. If tool access is available, run it safely and reply with concise stdout/stderr/exit code.`;
-  try{ refreshDoneBtn(); }catch(_){}
+  try{ doneNeeded = true; refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-terminal-" + (++optimisticSeq);
   const sid = effectiveApiSession();
@@ -10117,7 +10132,7 @@ function onMessage(m){
   if (m.type === "typing"){
     if ((m.session || LEGACY_SESSION_ID) !== currentConv) return;   // 别的聊天里在"输入中"，跟这里没关系
     if (m.active) showTyping(); else hideTyping();
-    try{ refreshDoneBtn(); }catch(_){}
+    try{ doneNeeded = true; refreshDoneBtn(); }catch(_){}
     return;
   }
   if (m.type === "context_status"){
@@ -11231,6 +11246,10 @@ inputEl.addEventListener("input", (e) => {
 });
 inputEl.addEventListener("blur", () => { composing = false; });
 inputEl.addEventListener("focus", () => setTimeout(scrollToBottom, 60));
+// 12-11 她要的：「我说完啦」只在打过字之后才出现（发完也留着，等她点）
+inputEl.addEventListener("input", () => {
+  try{ if (inputEl.value.trim() && !doneNeeded){ doneNeeded = true; paintDone(); } }catch(_){}
+});
 sendBtn.addEventListener("click", doSend);
 
 
@@ -11252,7 +11271,7 @@ async function doSend(){
   sendBtn.classList.remove("hidden");
   micBtn.classList.add("hidden");
 
-  try{ refreshDoneBtn(); }catch(_){}
+  try{ doneNeeded = true; refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const currentSid = effectiveApiSession();
@@ -11328,7 +11347,7 @@ async function sendOneFile(file){
   if (blob.size > ATT_MAX){ showToast("文件超过 10MB，发不了"); return; }
   const kind = image ? "image" : "file";
   const localUrl = image ? URL.createObjectURL(blob) : "";
-  try{ refreshDoneBtn(); }catch(_){}
+  try{ doneNeeded = true; refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const att0 = { url: "", localUrl: localUrl, name: name, size: blob.size, mime: mime, kind: kind, width: imgW, height: imgH, uploading: true };
@@ -11684,7 +11703,7 @@ function insertEmoji(e){
 async function sendSticker(s){
   ensureAudio();   // Elsewhere 不登录（原来 LINK 这里没钥匙就不发，所以以前发不出去）
   const att = { url: s.url, name: s.file, mime: s.mime, kind: "image", sticker: s.name };
-  try{ refreshDoneBtn(); }catch(_){}
+  try{ doneNeeded = true; refreshDoneBtn(); }catch(_){}
   const optimisticTs = Date.now();
   const tempKey = "pending-" + (++optimisticSeq);
   const currentSid = effectiveApiSession();
@@ -12002,6 +12021,8 @@ async function init(){
   loadBrain();
   loadProactive();
   loadHeld();
+  // 12-11 她说的：不进字卡库，设置页里也要能看到那些「xx 设置」（先静默渲染一次再搬过去）
+  try{ CardLib.repaint(); }catch(_){}
   let showedCache = false;
   const cached = USE_MOCK ? [] : await readCachedMessages();   // Elsewhere：消息本来就在本地，不用另一份缓存
   if (cached.length){
