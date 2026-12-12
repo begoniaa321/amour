@@ -7716,12 +7716,14 @@ const Mock = (() => {
     if (c.manual) return;                                          // 12-10 她要的：手动模式，等她点「说完了」才回
     replyTimer = setTimeout(runReply, rand(Math.max(1, c.minSec), Math.max(1, c.maxSec)) * 1000);
   }
-  // 12-10：她点「说完了」→ 立刻开始抽字卡（不再等 30~180 秒）
+  // 12-11：她点「说完了」才交给 TA —— 但「多久回」还是按她设的「说完多久回（秒）」来，不再秒回
   function kickReply(){
     clearTimeout(replyTimer);
     if (replying) return false;
     if (!taOn()) return false;
-    replyTimer = setTimeout(runReply, 700 + Math.random() * 800);
+    const c = replyCfg();
+    const lo = Math.max(1, Number(c.minSec) || 1), hi = Math.max(lo, Number(c.maxSec) || lo);
+    replyTimer = setTimeout(runReply, rand(lo, hi) * 1000);
     return true;
   }
 
@@ -8276,8 +8278,12 @@ setTimeout(() => { try{ paintDone(); }catch(_){} }, 900);   // 12-10：启动时
 if (doneBtn) doneBtn.addEventListener("click", () => {
   if (heldCount > 0){ flushHeld(); return; }        // API 模式攒下的，先交出去
   let ok = false;
-  try{ ok = Mock.kick(); }catch(_){}                 // 12-10：手动模式 → 立刻抽字卡
-  if (ok) showToast("好，等 TA 挑字卡…", 1500);
+  try{ ok = Mock.kick(); }catch(_){}                 // 12-11：交给 TA，多久回按设置来
+  if (ok){
+    let lo = 2, hi = 20;
+    try{ const c = replyCfg(); lo = Math.max(1, Number(c.minSec) || 2); hi = Math.max(lo, Number(c.maxSec) || lo); }catch(_){}
+    showToast(`知道啦，TA 会在 ${lo}~${hi} 秒内回你`, 2400);
+  }
   else showToast("TA 正在回呢，等会儿再点", 1600);
   paintDone();
 });
