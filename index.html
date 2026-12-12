@@ -4635,7 +4635,7 @@ var CardLib = (function(){
       <div class="glass cl-set">
         <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
         <div class="r"><span>手动触发（点了「说完了」才回）</span><button type="button" class="cl-on${c.manual ? " on" : ""}" id="clManual">${c.manual ? "开着" : "关着"}</button></div>
-      <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 6)} ~ ${num("maxN", 1, 6)}</span></div>
+      <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 50)} ~ ${num("maxN", 1, 50)}</span></div>
       <div class="r"><span>上批实际回了</span><span class="nums">${lastBatch}</span></div>
         <div class="r"><span>已读不回（%）</span><span class="nums">${num("ignorePct", 0, 100)}</span></div>
         <div class="r"><span>拼句的机会（%）</span><span class="nums">${num("composePct", 0, 100)}</span></div>
@@ -7661,50 +7661,47 @@ const Mock = (() => {
     return 0;
   }
 
-  // 你说完一阵没再说话 → TA 才开始回（像真人等你打完字）
-  // 12-10 她遇到「发 2 条回了 10 条」：加三条硬保险
-  //   ① 同一时间只允许一条回复链（正在回的时候不再排新的）
-  //   ② 一次几条 封顶 6，配置转成数字（防止存成字符串 / NaN）
-  //   ③ 10 秒内最多发 6 条，超了就停
+  // 12-12 她说的：上限只跟着她的设置走（一次回几条 1~N），我只保证「同一时间只有一批」
   let replying = false;
-  let sentStamps = [];
   function replyCount(c){
-    const lo = Math.min(6, Math.max(1, Math.round(Number(c.minN) || 1)));
-    const hi = Math.min(6, Math.max(lo, Math.round(Number(c.maxN) || lo)));
+    const lo = Math.max(1, Math.round(Number(c.minN) || 1));
+    const hi = Math.max(lo, Math.round(Number(c.maxN) || lo));
     return lo + Math.floor(Math.random() * (hi - lo + 1));
   }
-  function tooFast(){
-    const now = Date.now();
-    sentStamps = sentStamps.filter(t => now - t < 10e3);
-    return sentStamps.length >= 6;
+  // 跨实例/跨标签页的锁：只防止「两批同时回」，不限制条数、不限制频率
+  const LOCK_KEY = "ew_reply_lock";
+  function takeLock(){
+    try{
+      const raw = localStorage.getItem(LOCK_KEY);
+      if (raw){
+        const o = JSON.parse(raw);
+        if (o && o.until && Date.now() < o.until) return false;   // 上一批还在进行
+      }
+      localStorage.setItem(LOCK_KEY, JSON.stringify({ until: Date.now() + 180000 }));
+      return true;
+    }catch(_){ return true; }
   }
+  function releaseLock(){ try{ localStorage.removeItem(LOCK_KEY); }catch(_){} }
   function runReply(){
     if (!taOn()) return false;                                    // 总开关关着
     if (replying) return false;
-    // 12-11 她说「回了一条，回了 30 多条还在回」——最后一道保险：
-    // 同一台设备 45 秒内只允许开一批（存在本机，开两个网页/两个实例也拦得住）
-    try{
-      const last = Number(localStorage.getItem("ew_reply_at") || 0);
-      if (Date.now() - last < 45000) return false;
-      localStorage.setItem("ew_reply_at", String(Date.now()));
-    }catch(_){}
+    if (!takeLock()) return false;                                // 已经有一批在回
     const c = replyCfg();
-    if (Math.random() * 100 < c.ignorePct) return false;           // 已读不回
-    if (!EwCards.pick("reply") && !EwCards.compose()){ showToast("字卡库还是空的，先去 Cards 加几张吧"); return false; }
+    if (Math.random() * 100 < c.ignorePct){ releaseLock(); return false; }   // 已读不回
+    if (!EwCards.pick("reply") && !EwCards.compose()){ releaseLock(); showToast("字卡库还是空的，先去 Cards 加几张吧"); return false; }
     const n = replyCount(c);
     let i = 0;
     const finish = () => {
       replying = false;
+      releaseLock();
       emitEvent({ type:"typing", active:false });
     };
     const one = () => {
-      if (tooFast()){ finish(); return; }
       // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站，默认 15%）
       const stk = Math.random() * 100 < c.stickerPct ? EwStickers.pick() : null;
       if (stk){
         emitEvent({ type:"typing", active:true });
         setTimeout(() => {
-          sentStamps.push(Date.now());
           emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
           if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
         }, 900);
@@ -7714,7 +7711,6 @@ const Mock = (() => {
       if (!text){ finish(); return; }
       emitEvent({ type:"typing", active:true });
       setTimeout(() => {
-        sentStamps.push(Date.now());
         emit(push("ai", text));
         try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, at: Date.now() })); }catch(_){}
         if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
