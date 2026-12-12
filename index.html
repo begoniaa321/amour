@@ -8277,14 +8277,7 @@ async function flushHeld(){
 setTimeout(() => { try{ paintDone(); }catch(_){} }, 900);   // 12-10：启动时刷新一次「我说完啦」药丸
 if (doneBtn) doneBtn.addEventListener("click", () => {
   if (heldCount > 0){ flushHeld(); return; }        // API 模式攒下的，先交出去
-  let ok = false;
-  try{ ok = Mock.kick(); }catch(_){}                 // 12-11：交给 TA，多久回按设置来
-  if (ok){
-    let lo = 2, hi = 20;
-    try{ const c = replyCfg(); lo = Math.max(1, Number(c.minSec) || 2); hi = Math.max(lo, Number(c.maxSec) || lo); }catch(_){}
-    showToast(`知道啦，TA 会在 ${lo}~${hi} 秒内回你`, 2400);
-  }
-  else showToast("TA 正在回呢，等会儿再点", 1600);
+  try{ Mock.kick(); }catch(_){}                     // 交给 TA；不弹任何提示（她不要提示词）
   paintDone();
 });
 
