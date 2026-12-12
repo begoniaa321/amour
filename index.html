@@ -4596,7 +4596,7 @@ var CardLib = (function(){
     // step 默认 1（整数）；写信的概率那两格传 0.5，可以填小数（她要 0.5%/小时，整数只能 1%）
     const num = (k, min, max, step = 1) => `<input type="number" inputmode="${step < 1 ? "decimal" : "numeric"}" data-k="${k}" data-step="${step}" min="${min}" max="${max}" step="${step}" value="${c[k]}">`;
     // 12-10：上一批实际回了几条（她遇到「设置 1~4 却回了 10 条」，把真实数字摆出来看得见）
-    const lastBatch = (() => { try{ const d = JSON.parse(localStorage.getItem("ew_last_batch") || "null"); return d && d.at ? `${d.i} / ${d.n}` : "–"; }catch(_){ return "–"; } })();
+    const lastBatch = (() => { try{ const d = JSON.parse(localStorage.getItem("ew_last_batch") || "null"); if (!d || !d.at) return "–"; const t = (d.total != null ? d.total : d.i); return `${t} 条（设置 ${d.n} 条）`; }catch(_){ return "–"; } })();
     // 「xx 设置」的折叠头：收起时整块只剩名字 + 「展开」，跟 Setting 字体那边一样
     const secOpenTag = (id, name) => `<details class="cl-fold cl-fold-sec" data-fold="sec:${id}"${secOpen.has(id) ? " open" : ""}><summary><span class="cl-fold-title">${name}</span><span class="cl-fold-toggle">展开</span></summary>`;
     const cats = EwCards.cats();
@@ -4633,10 +4633,10 @@ var CardLib = (function(){
       <div id="clSettingsArea">
       ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
-        <div class="r"><span>说完多久回（秒）</span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
+        <div class="r"><span>说完多久回（秒）<br><small>两个填一样 = 固定这个秒数</small></span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
         <div class="r"><span>手动触发（点了「说完了」才回）</span><button type="button" class="cl-on${c.manual ? " on" : ""}" id="clManual">${c.manual ? "开着" : "关着"}</button></div>
       <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 50)} ~ ${num("maxN", 1, 50)}</span></div>
-      <div class="r"><span>上批实际回了</span><span class="nums">${lastBatch}</span></div>
+      <div class="r"><span>上批实际发了<br><small>真实条数（不管几批叠一起）</small></span><span class="nums">${lastBatch}</span></div>
         <div class="r"><span>已读不回（%）</span><span class="nums">${num("ignorePct", 0, 100)}</span></div>
         <div class="r"><span>拼句的机会（%）</span><span class="nums">${num("composePct", 0, 100)}</span></div>
         <div class="r"><span>TA 发表情包（%）</span><span class="nums">${num("stickerPct", 0, 100)}</span></div>
@@ -7682,6 +7682,19 @@ const Mock = (() => {
     }catch(_){ return true; }
   }
   function releaseLock(){ try{ localStorage.removeItem(LOCK_KEY); }catch(_){} }
+  // 12-12 她说「上批回了 40 条却显示 4/4」——说明有好几批同时在发。
+  // 这里给每批一个令牌：只有「最后开的那一批」能继续发，旧的批立刻停手。
+  const BATCH_KEY = "ew_batch_id", COUNT_KEY = "ew_batch_count";
+  function newBatchId(){ return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7); }
+  function claimBatch(id){
+    try{ localStorage.setItem(BATCH_KEY, id); localStorage.setItem(COUNT_KEY, "0"); }catch(_){}
+  }
+  function batchAlive(id){
+    try{ return localStorage.getItem(BATCH_KEY) === id; }catch(_){ return true; }
+  }
+  function bumpCount(){
+    try{ const v = Number(localStorage.getItem(COUNT_KEY) || 0) + 1; localStorage.setItem(COUNT_KEY, String(v)); return v; }catch(_){ return 0; }
+  }
   function runReply(){
     if (!taOn()) return false;                                    // 总开关关着
     if (replying) return false;
@@ -7690,6 +7703,8 @@ const Mock = (() => {
     if (Math.random() * 100 < c.ignorePct){ releaseLock(); return false; }   // 已读不回
     if (!EwCards.pick("reply") && !EwCards.compose()){ releaseLock(); showToast("字卡库还是空的，先去 Cards 加几张吧"); return false; }
     const n = replyCount(c);
+    const myBatch = newBatchId();
+    claimBatch(myBatch);
     let i = 0;
     const finish = () => {
       replying = false;
@@ -7702,6 +7717,8 @@ const Mock = (() => {
       if (stk){
         emitEvent({ type:"typing", active:true });
         setTimeout(() => {
+          if (!batchAlive(myBatch)){ finish(); return; }
+          bumpCount();
           emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
           if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
         }, 900);
@@ -7711,8 +7728,10 @@ const Mock = (() => {
       if (!text){ finish(); return; }
       emitEvent({ type:"typing", active:true });
       setTimeout(() => {
+        if (!batchAlive(myBatch)){ finish(); return; }
+        const cnt = bumpCount();
         emit(push("ai", text));
-        try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, at: Date.now() })); }catch(_){}
+        try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, total: cnt, at: Date.now() })); }catch(_){}
         if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
       }, Math.min(4000, 500 + text.length * 120));
     };
