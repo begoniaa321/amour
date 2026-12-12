@@ -4633,7 +4633,7 @@ var CardLib = (function(){
       <div id="clSettingsArea">
       ${secOpenTag("reply", "回复设置")}
       <div class="glass cl-set">
-        <div class="r"><span>说完多久回（秒）<br><small>两个填一样 = 固定这个秒数</small></span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
+        <div class="r"><span>每条隔多久（秒）<br><small>发 4 条就等 4 次；两个填一样 = 固定秒数</small></span><span class="nums">${num("minSec", 1, 3600)} ~ ${num("maxSec", 1, 3600)}</span></div>
         <div class="r"><span>手动触发（点了「说完了」才回）</span><button type="button" class="cl-on${c.manual ? " on" : ""}" id="clManual">${c.manual ? "开着" : "关着"}</button></div>
       <div class="r"><span>一次回几条</span><span class="nums">${num("minN", 1, 50)} ~ ${num("maxN", 1, 50)}</span></div>
       <div class="r"><span>上批实际发了<br><small>真实条数（不管几批叠一起）</small></span><span class="nums">${lastBatch}</span></div>
@@ -7711,29 +7711,24 @@ const Mock = (() => {
       releaseLock();
       emitEvent({ type:"typing", active:false });
     };
+    // 12-12 她要的：一批要发 4 条的话，每条都重新等一次「说完多久回」的时间（10~20 秒）
+    const lo = Math.max(1, Number(c.minSec) || 1), hi = Math.max(lo, Number(c.maxSec) || lo);
     const one = () => {
-      // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站，默认 15%）
+      if (!batchAlive(myBatch)){ finish(); return; }
+      // 10-22：偶尔丢一张她导入的表情包（照 Sean 那个站）
       const stk = Math.random() * 100 < c.stickerPct ? EwStickers.pick() : null;
-      if (stk){
-        emitEvent({ type:"typing", active:true });
-        setTimeout(() => {
-          if (!batchAlive(myBatch)){ finish(); return; }
-          bumpCount();
-          emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
-          if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
-        }, 900);
-        return;
-      }
-      const text = EwCards.pickReply();
-      if (!text){ finish(); return; }
-      emitEvent({ type:"typing", active:true });
+      const text = stk ? "" : EwCards.pickReply();
+      if (!stk && !text){ finish(); return; }
+      emitEvent({ type:"typing", active:true });                        // 等待期间一直显示「正在输入」
+      const wait = rand(lo, hi) * 1000;                                 // 每条都重新抽一次
       setTimeout(() => {
         if (!batchAlive(myBatch)){ finish(); return; }
         const cnt = bumpCount();
-        emit(push("ai", text));
+        if (stk) emit(push("ai", "", { attachments: [{ url: stk.url, name: stk.file, mime: stk.mime, kind: "image", sticker: stk.name }] }));
+        else emit(push("ai", text));
         try{ localStorage.setItem("ew_last_batch", JSON.stringify({ n, i: i + 1, total: cnt, at: Date.now() })); }catch(_){}
-        if (++i < n) setTimeout(one, rand(600, 1800)); else finish();
-      }, Math.min(4000, 500 + text.length * 120));
+        if (++i < n) one(); else finish();                              // 下一条：重新等一轮
+      }, wait);
     };
     replying = true;
     one();
@@ -7744,7 +7739,7 @@ const Mock = (() => {
     if (replying) return;                                          // 已经在回：这次不再排新的（不然会变两批）
     const c = replyCfg();
     if (c.manual) return;                                          // 12-10 她要的：手动模式，等她点「说完了」才回
-    replyTimer = setTimeout(runReply, rand(Math.max(1, c.minSec), Math.max(1, c.maxSec)) * 1000);
+    replyTimer = setTimeout(runReply, 300);   // 12-12：每条自己要等的那段在 runReply 里算，避免等两次
   }
   // 12-11：她点「说完了」才交给 TA —— 但「多久回」还是按她设的「说完多久回（秒）」来，不再秒回
   function kickReply(){
@@ -7753,7 +7748,7 @@ const Mock = (() => {
     if (!taOn()) return false;
     const c = replyCfg();
     const lo = Math.max(1, Number(c.minSec) || 1), hi = Math.max(lo, Number(c.maxSec) || lo);
-    replyTimer = setTimeout(runReply, rand(lo, hi) * 1000);
+    replyTimer = setTimeout(runReply, 300);   // 12-12：第一条的等待在 runReply 里（lo~hi 秒）
     return true;
   }
 
