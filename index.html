@@ -6667,7 +6667,7 @@ async function presetSave(i, name){
      照传讯（milk 的 call.js）：她打过去 callMissPct（默认 35）不接——一半是 4~12 秒「未接听/在忙/拒绝」，一半响满 30 秒「无人接听」；
      接的话 1.4~2.8 秒连上。TA 每隔 15~60 分钟有 callPct（默认 3）的机会打过来，只在网页开着时弹，不响铃，30 秒没接就挂。
      她要的：两边都能打、都能挂；打来 / 挂断 / 没接 都在聊天里留一行灰字 */
-  let fakeTimer = null, taHangTimer = null, chatterTimer = null, ringTimer = null, incomingTimer = null;
+  let fakeTimer = null, taHangTimer = null, ringTimer = null, incomingTimer = null;
   let connected = false, lastLineAt = 0;
   const taCallName = () => (typeof taName === "function" ? taName() : AI_NAME);
   const note = (t) => { if (FAKE && typeof Mock !== "undefined") Mock.notice(t); };
@@ -6702,10 +6702,15 @@ async function presetSave(i, name){
     lastLineAt = Date.now();
     // TA 先开口（她打过去的话等她先说一句的机会大一点）
     if (incoming || Math.random() < 0.5) setTimeout(() => { if (open && connected) taSay(); }, incoming ? 900 : 2200);
-    armChatter();
     // 12-10 她要的：不是固定 3~20 分钟一次挂，而是「每 N 分钟掷一次骰子」，掷中了才挂
     clearTimeout(taHangTimer);
     armTaHang();
+  }
+  // TA 在通话里开口说一句（12-12：只保留「接通时先开口」这一句；25~60 秒自动找话已删除）
+  function taSay(){
+    const t = callLine();
+    if (t) Mock.say(t, { call: 1, src: "call" });
+    lastLineAt = Date.now();
   }
   // 每 callHangMin 分钟掷一次，命中 callHangPct% 就挂；没命中就再来一轮
   function armTaHang(){
@@ -6719,22 +6724,9 @@ async function presetSave(i, name){
       closeCall({ by: "ta" });                                   // 12-10 她说直接挂，不用再说一句
     }, min * 60e3);
   }
-  function taSay(){
-    const t = callLine();
-    if (t) Mock.say(t, { call: 1 });
-  }
-  // 她一阵没说话，TA 自己找话说（20 秒没人说话才开口）
-  function armChatter(){
-    clearTimeout(chatterTimer);
-    chatterTimer = setTimeout(() => {
-      if (!open || !connected) return;
-      if (!speakBusy && Date.now() - lastLineAt > 20000) taSay();
-      armChatter();
-    }, 25000 + Math.random() * 35000);
-  }
   function stopFake(){
-    [fakeTimer, taHangTimer, chatterTimer].forEach(clearTimeout);
-    fakeTimer = taHangTimer = chatterTimer = null;
+    [fakeTimer, taHangTimer].forEach(clearTimeout);
+    fakeTimer = taHangTimer = null;
   }
   // TA 打过来：每 15~60 分钟掷一次（照 milk 的间隔），8 点前不打；网页没开着就不打
   function armRing(){
@@ -7649,8 +7641,20 @@ const Mock = (() => {
     }
   }
   function emitEvent(ev){ subs.forEach(s => s._deliver(ev)); }
+  let pushSrc = "?";   // 12-12 排查用：这次是谁在让 TA 说话（reply / proactive / say / poll …）
   function push(from, text, meta = {}, ts = Date.now()){
     const m = { id: nextId++, ts: new Date(ts).toISOString(), from, kind: from === "ai" ? "reply" : "user", text, meta };
+    if (from === "ai"){
+      m.meta = m.meta || {};
+      m.meta.src = m.meta.src || pushSrc;
+      // 留一份「最近 40 条 TA 消息」的来源记录，方便查为什么会突然刷屏
+      try{
+        const log = JSON.parse(localStorage.getItem("ew_ai_log") || "[]");
+        log.push({ t: ts, s: m.meta.src, x: String(text || "").slice(0, 10) });
+        while (log.length > 40) log.shift();
+        localStorage.setItem("ew_ai_log", JSON.stringify(log));
+      }catch(_){}
+    }
     messages.push(m);
     if (ts < Date.now() - 1000) messages.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
     persist();
@@ -7780,7 +7784,7 @@ const Mock = (() => {
         const text = EwCards.pick("proactive");
         if (text){
           if (Math.random() < 0.15) EwPoke.taDoes();   // 偶尔先戳你一下再说话
-          emit(push("ai", text, { proactive:1 })); try{ localStorage.setItem("ew_pro_last", String(Date.now())); }catch(_){}
+          pushSrc = "proactive"; emit(push("ai", text, { proactive:1 })); try{ localStorage.setItem("ew_pro_last", String(Date.now())); }catch(_){}
         }
       }
       armProactive();
@@ -7818,7 +7822,7 @@ const Mock = (() => {
       scheduleReply();
       return { id: m.id };
     },
-    say(text, meta = {}){ const m = push("ai", text, meta); emit(m); return m; },   // 别的功能让 TA 说一句（一起听：TA 选了歌）
+    say(text, meta = {}){ const old = pushSrc; pushSrc = meta && meta.src ? meta.src : "say"; const m = push("ai", text, meta); pushSrc = old; emit(m); return m; },   // 别的功能让 TA 说一句（一起听：TA 选了歌）
     // 聊天中间一行灰字（通话、戳一戳、换背景）：不是谁说的话，不响、TA 也不回
     notice(text){
       const m = { id: nextId++, ts: new Date().toISOString(), from: "system", kind: "notice", text, meta: {} };
@@ -7869,7 +7873,7 @@ function answerPoll(m){
   p.answerIdx = i; p.answeredAt = Date.now();
   try{ Mock.persist(); }catch(_){}
   try{
-    const ans = Mock.say(p.opts[i]);
+    const ans = Mock.say(p.opts[i], { src: "poll" });
     if (ans && pollDueAt(m)) ans.ts = new Date(pollDueAt(m)).toISOString();
     if (ans) try{ Mock.persist(); }catch(_){}
   }catch(_){}
